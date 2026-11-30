@@ -1,0 +1,141 @@
+Microsoft (R) Macro Assembler Version 14.52.37029.0	    11/30/26 00:52:39
+Infrastructure\Video.asm				     Page 1 - 1
+
+
+				; #REGION DIRECTIVAS
+				.MODEL SMALL
+				PUBLIC InitializeVideo, RestoreVideo, DrawPixel, FillRectangle
+ = A000				VIDEO_SEGMENT EQU 0A000h
+ = 0140				SCREEN_WIDTH EQU 320
+				; #ENDREGION
+				
+				; #REGION PROCEDIMIENTOS
+ 0000				.CODE
+ 0000				InitializeVideo PROC
+ 0000  B8 0013			    MOV AX, 0013h
+ 0003  CD 10			    INT 10h
+ 0005  C3			    RET
+ 0006				InitializeVideo ENDP
+				
+ 0006				RestoreVideo PROC
+ 0006  B8 0003			    MOV AX, 0003h
+ 0009  CD 10			    INT 10h
+ 000B  C3			    RET
+ 000C				RestoreVideo ENDP
+				
+				; Entrada: CX=x, DX=y, AL=color. Conserva registros.
+ 000C				DrawPixel PROC
+ 000C  50			    PUSH AX
+ 000D  53			    PUSH BX
+ 000E  52			    PUSH DX
+ 000F  57			    PUSH DI
+ 0010  06			    PUSH ES
+ 0011  8A D8			    MOV BL, AL
+ 0013  8B C2			    MOV AX, DX
+ 0015  BF 0140			    MOV DI, SCREEN_WIDTH
+ 0018  F7 E7			    MUL DI
+ 001A  03 C1			    ADD AX, CX
+ 001C  8B F8			    MOV DI, AX
+ 001E  B8 A000			    MOV AX, VIDEO_SEGMENT
+ 0021  8E C0			    MOV ES, AX
+ 0023  26: 88 1D		    MOV ES:[DI], BL
+ 0026  07			    POP ES
+ 0027  5F			    POP DI
+ 0028  5A			    POP DX
+ 0029  5B			    POP BX
+ 002A  58			    POP AX
+ 002B  C3			    RET
+ 002C				DrawPixel ENDP
+				
+				; Entrada: CX=x, DX=y, SI=ancho, BP=alto, AL=color.
+				; Requiere rectangulo dentro de pantalla. Conserva registros y flags.
+ 002C				FillRectangle PROC
+ 002C  9C			    PUSHF
+ 002D  50			    PUSH AX
+ 002E  53			    PUSH BX
+ 002F  51			    PUSH CX
+ 0030  52			    PUSH DX
+ 0031  56			    PUSH SI
+ 0032  57			    PUSH DI
+ 0033  55			    PUSH BP
+ 0034  06			    PUSH ES
+ 0035  0B F6			    OR SI, SI
+ 0037  74 26			    JZ RectangleDone
+ 0039  0B ED			    OR BP, BP
+ 003B  74 22			    JZ RectangleDone
+ 003D  8A D8			    MOV BL, AL
+ 003F  8B C2			    MOV AX, DX
+ 0041  BF 0140			    MOV DI, SCREEN_WIDTH
+ 0044  F7 E7			    MUL DI
+ 0046  03 C1			    ADD AX, CX
+ 0048  8B F8			    MOV DI, AX
+ 004A  B8 A000			    MOV AX, VIDEO_SEGMENT
+ 004D  8E C0			    MOV ES, AX
+ 004F  8A C3			    MOV AL, BL
+ 0051  FC			    CLD
+ 0052				RectangleRow:
+ 0052  8B CE			    MOV CX, SI
+ 0054  F3/ AA			    REP STOSB
+ 0056  81 C7 0140		    ADD DI, SCREEN_WIDTH
+ 005A  2B FE			    SUB DI, SI
+ 005C  4D			    DEC BP
+ 005D  75 F3			    JNZ RectangleRow
+ 005F				RectangleDone:
+ 005F  07			    POP ES
+ 0060  5D			    POP BP
+ 0061  5F			    POP DI
+ 0062  5E			    POP SI
+ 0063  5A			    POP DX
+ 0064  59			    POP CX
+ 0065  5B			    POP BX
+ 0066  58			    POP AX
+ 0067  9D			    POPF
+ 0068  C3			    RET
+ 0069				FillRectangle ENDP
+				; #ENDREGION
+				END
+Microsoft (R) Macro Assembler Version 14.52.37029.0	    11/30/26 00:52:39
+Infrastructure\Video.asm				     Symbols 2 - 1
+
+
+
+
+Segments and Groups:
+
+                N a m e                 Size     Length   Align   Combine Class
+
+DGROUP . . . . . . . . . . . . .	GROUP
+_DATA  . . . . . . . . . . . . .	16 Bit	 0000	  Word	  Public  'DATA'	
+_TEXT  . . . . . . . . . . . . .	16 Bit	 0069	  Word	  Public  'CODE'	
+
+
+Procedures, parameters, and locals:
+
+                N a m e                 Type     Value    Attr
+
+DrawPixel  . . . . . . . . . . .	P Near	 000C	  _TEXT	Length= 0020 Public
+FillRectangle  . . . . . . . . .	P Near	 002C	  _TEXT	Length= 003D Public
+  RectangleRow . . . . . . . . .	L Near	 0052	  _TEXT	
+  RectangleDone  . . . . . . . .	L Near	 005F	  _TEXT	
+InitializeVideo  . . . . . . . .	P Near	 0000	  _TEXT	Length= 0006 Public
+RestoreVideo . . . . . . . . . .	P Near	 0006	  _TEXT	Length= 0006 Public
+
+
+Symbols:
+
+                N a m e                 Type     Value    Attr
+
+@CodeSize  . . . . . . . . . . .	Number	 0000h	 
+@DataSize  . . . . . . . . . . .	Number	 0000h	 
+@Interface . . . . . . . . . . .	Number	 0000h	 
+@Model . . . . . . . . . . . . .	Number	 0002h	 
+@code  . . . . . . . . . . . . .	Text   	 _TEXT
+@data  . . . . . . . . . . . . .	Text   	 DGROUP
+@fardata?  . . . . . . . . . . .	Text   	 FAR_BSS
+@fardata . . . . . . . . . . . .	Text   	 FAR_DATA
+@stack . . . . . . . . . . . . .	Text   	 DGROUP
+SCREEN_WIDTH . . . . . . . . . .	Number	 0140h	 
+VIDEO_SEGMENT  . . . . . . . . .	Number	 A000h	 
+
+	   0 Warnings
+	   0 Errors

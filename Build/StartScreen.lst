@@ -1,0 +1,777 @@
+Microsoft (R) Macro Assembler Version 14.52.37029.0	    11/30/26 00:52:39
+Presentation\StartScreen.asm				     Page 1 - 1
+
+
+				; #REGION DIRECTIVAS
+				.MODEL SMALL
+				PUBLIC DrawMenu, DrawCredits, MenuItem
+				EXTRN FillRectangle:NEAR, DrawText:NEAR
+				EXTRN Selection:BYTE, MusicEnabled:BYTE
+				; #REGION DATOS
+ 0000				.DATA
+ 0000 31 30 30 25 20 41		GameSubtitle DB '100% ASSEMBLY EDITION',0
+       53 53 45 4D 42 4C
+       59 20 45 44 49 54
+       49 4F 4E 00
+ 0016 5A 4F 52 52 4F 44		Footer DB 'ZORRODEV / 2026',0
+       45 56 20 2F 20 32
+       30 32 36 00
+ 0026 46 4C 45 43 48 41		Nav DB 'FLECHAS / ENTER',0
+       53 20 2F 20 45 4E
+       54 45 52 00
+ 0036 4A 55 47 41 52 00		Jugar DB 'JUGAR',0
+ 003C 43 52 45 44 49 54		Creditos DB 'CREDITOS',0
+       4F 53 00
+ 0045 4D 55 53 49 43 41		MusicOn DB 'MUSICA: ON',0
+       3A 20 4F 4E 00
+ 0050 4D 55 53 49 43 41		MusicOff DB 'MUSICA: OFF',0
+       3A 20 4F 46 46 00
+ 005C 53 41 4C 49 52 00		Salir DB 'SALIR',0
+ 0062 43 52 45 44 49 54		CreditsTitle DB 'CREDITOS',0
+       4F 53 00
+ 006B 44 49 53 45 4E 4F		Credits1 DB 'DISENO Y DESARROLLO: ZORRODEV',0
+       20 59 20 44 45 53
+       41 52 52 4F 4C 4C
+       4F 3A 20 5A 4F 52
+       52 4F 44 45 56 00
+ 0089 4D 55 53 49 43 41		Credits2 DB 'MUSICA ORIGINAL: ZORRODEV',0
+       20 4F 52 49 47 49
+       4E 41 4C 3A 20 5A
+       4F 52 52 4F 44 45
+       56 00
+ 00A3 4D 41 53 4D 20 2F		Credits3 DB 'MASM / JWLINK / VGA 13H',0
+       20 4A 57 4C 49 4E
+       4B 20 2F 20 56 47
+       41 20 31 33 48 00
+ 00BB 44 45 53 41 46 49		Credits4 DB 'DESAFIO SAI NANAMI',0
+       4F 20 53 41 49 20
+       4E 41 4E 41 4D 49
+       00
+ 00CE 45 4E 54 45 52 20		Credits5 DB 'ENTER / ESC: REGRESAR',0
+       2F 20 45 53 43 3A
+       20 52 45 47 52 45
+       53 41 52 00
+				; #REGION MACROS DE PRESENTACION
+				; Coordenadas absolutas, colores de paleta VGA.
+				RECT MACRO px,py,pw,ph,pc
+				    MOV CX,px
+				    MOV DX,py
+				    MOV SI,pw
+				    MOV BP,ph
+				    MOV AL,pc
+				    CALL FillRectangle
+				ENDM
+				TEXTAT MACRO px,py,pc,pt
+				    MOV CX,px
+				    MOV DX,py
+				    MOV AL,pc
+				    MOV SI,OFFSET pt
+				    CALL DrawText
+				ENDM
+				; #REGION PROCEDIMIENTOS
+ 0000				.CODE
+ 0000				DrawMenu PROC
+ 0000  E8 0120			    CALL DrawLogo
+				    TEXTAT 100,62,8,GameSubtitle
+ 0003  B9 0064		     1	    MOV CX,100
+ 0006  BA 003E		     1	    MOV DX,62
+ 0009  B0 08		     1	    MOV AL,8
+ 000B  BE 0000 R	     1	    MOV SI,OFFSET GameSubtitle
+ 000E  E8 0000 E	     1	    CALL DrawText
+				    ; Decoraciones originales de bloques.
+				    RECT 16,91,12,12,10
+ 0011  B9 0010		     1	    MOV CX,16
+ 0014  BA 005B		     1	    MOV DX,91
+ 0017  BE 000C		     1	    MOV SI,12
+ 001A  BD 000C		     1	    MOV BP,12
+ 001D  B0 0A		     1	    MOV AL,10
+ 001F  E8 0000 E	     1	    CALL FillRectangle
+				    RECT 29,91,12,12,10
+ 0022  B9 001D		     1	    MOV CX,29
+ 0025  BA 005B		     1	    MOV DX,91
+ 0028  BE 000C		     1	    MOV SI,12
+ 002B  BD 000C		     1	    MOV BP,12
+ 002E  B0 0A		     1	    MOV AL,10
+ 0030  E8 0000 E	     1	    CALL FillRectangle
+				    RECT 29,104,12,12,10
+ 0033  B9 001D		     1	    MOV CX,29
+ 0036  BA 0068		     1	    MOV DX,104
+ 0039  BE 000C		     1	    MOV SI,12
+ 003C  BD 000C		     1	    MOV BP,12
+ 003F  B0 0A		     1	    MOV AL,10
+ 0041  E8 0000 E	     1	    CALL FillRectangle
+				    RECT 42,104,12,12,10
+ 0044  B9 002A		     1	    MOV CX,42
+ 0047  BA 0068		     1	    MOV DX,104
+ 004A  BE 000C		     1	    MOV SI,12
+ 004D  BD 000C		     1	    MOV BP,12
+ 0050  B0 0A		     1	    MOV AL,10
+ 0052  E8 0000 E	     1	    CALL FillRectangle
+				    RECT 274,135,12,12,13
+ 0055  B9 0112		     1	    MOV CX,274
+ 0058  BA 0087		     1	    MOV DX,135
+ 005B  BE 000C		     1	    MOV SI,12
+ 005E  BD 000C		     1	    MOV BP,12
+ 0061  B0 0D		     1	    MOV AL,13
+ 0063  E8 0000 E	     1	    CALL FillRectangle
+				    RECT 261,148,12,12,13
+ 0066  B9 0105		     1	    MOV CX,261
+ 0069  BA 0094		     1	    MOV DX,148
+ 006C  BE 000C		     1	    MOV SI,12
+ 006F  BD 000C		     1	    MOV BP,12
+ 0072  B0 0D		     1	    MOV AL,13
+ 0074  E8 0000 E	     1	    CALL FillRectangle
+				    RECT 274,148,12,12,13
+ 0077  B9 0112		     1	    MOV CX,274
+ 007A  BA 0094		     1	    MOV DX,148
+ 007D  BE 000C		     1	    MOV SI,12
+ 0080  BD 000C		     1	    MOV BP,12
+ 0083  B0 0D		     1	    MOV AL,13
+ 0085  E8 0000 E	     1	    CALL FillRectangle
+				    RECT 287,148,12,12,13
+ 0088  B9 011F		     1	    MOV CX,287
+ 008B  BA 0094		     1	    MOV DX,148
+ 008E  BE 000C		     1	    MOV SI,12
+ 0091  BD 000C		     1	    MOV BP,12
+ 0094  B0 0D		     1	    MOV AL,13
+ 0096  E8 0000 E	     1	    CALL FillRectangle
+ 0099  A0 0000 E		    MOV AL,Selection
+ 009C  32 E4			    XOR AH,AH
+ 009E  BB 0014			    MOV BX,20
+ 00A1  F7 E3			    MUL BX
+ 00A3  83 C0 50			    ADD AX,80
+ 00A6  8B D0			    MOV DX,AX
+ 00A8  B9 0063			    MOV CX,99
+ 00AB  BE 007A			    MOV SI,122
+ 00AE  BD 0011			    MOV BP,17
+ 00B1  B0 01			    MOV AL,1
+ 00B3  E8 0000 E		    CALL FillRectangle
+ 00B6  B9 0091			    MOV CX,145
+ 00B9  BA 0055			    MOV DX,85
+ 00BC  BE 0036 R		    MOV SI,OFFSET Jugar
+ 00BF  B3 00			    MOV BL,0
+ 00C1  E8 0051			    CALL MenuItem
+ 00C4  B9 0088			    MOV CX,136
+ 00C7  BA 0069			    MOV DX,105
+ 00CA  BE 003C R		    MOV SI,OFFSET Creditos
+ 00CD  B3 01			    MOV BL,1
+ 00CF  E8 0043			    CALL MenuItem
+ 00D2  B9 007F			    MOV CX,127
+ 00D5  BA 007D			    MOV DX,125
+ 00D8  BE 0045 R		    MOV SI,OFFSET MusicOn
+ 00DB  80 3E 0000 E 00		    CMP MusicEnabled,0
+ 00E0  75 03			    JNE MenuMusicText
+ 00E2  BE 0050 R		    MOV SI,OFFSET MusicOff
+ 00E5				MenuMusicText:
+ 00E5  B3 02			    MOV BL,2
+ 00E7  E8 002B			    CALL MenuItem
+ 00EA  B9 0091			    MOV CX,145
+ 00ED  BA 0091			    MOV DX,145
+ 00F0  BE 005C R		    MOV SI,OFFSET Salir
+ 00F3  B3 03			    MOV BL,3
+ 00F5  E8 001D			    CALL MenuItem
+				    TEXTAT 112,170,8,Nav
+ 00F8  B9 0070		     1	    MOV CX,112
+ 00FB  BA 00AA		     1	    MOV DX,170
+ 00FE  B0 08		     1	    MOV AL,8
+ 0100  BE 0026 R	     1	    MOV SI,OFFSET Nav
+ 0103  E8 0000 E	     1	    CALL DrawText
+				    TEXTAT 115,187,8,Footer
+ 0106  B9 0073		     1	    MOV CX,115
+ 0109  BA 00BB		     1	    MOV DX,187
+ 010C  B0 08		     1	    MOV AL,8
+ 010E  BE 0016 R	     1	    MOV SI,OFFSET Footer
+ 0111  E8 0000 E	     1	    CALL DrawText
+ 0114  C3			    RET
+ 0115				DrawMenu ENDP
+ 0115				MenuItem PROC
+ 0115  B0 00			    MOV AL,0
+ 0117  3A 1E 0000 E		    CMP BL,Selection
+ 011B  75 02			    JNE ItemColor
+ 011D  B0 0F			    MOV AL,15
+ 011F				ItemColor:
+ 011F  E8 0000 E		    CALL DrawText
+ 0122  C3			    RET
+ 0123				MenuItem ENDP
+ 0123				DrawLogo PROC
+				    RECT 78,31,15,3,12
+ 0123  B9 004E		     1	    MOV CX,78
+ 0126  BA 001F		     1	    MOV DX,31
+ 0129  BE 000F		     1	    MOV SI,15
+ 012C  BD 0003		     1	    MOV BP,3
+ 012F  B0 0C		     1	    MOV AL,12
+ 0131  E8 0000 E	     1	    CALL FillRectangle
+				    RECT 90,34,3,3,12
+ 0134  B9 005A		     1	    MOV CX,90
+ 0137  BA 0022		     1	    MOV DX,34
+ 013A  BE 0003		     1	    MOV SI,3
+ 013D  BD 0003		     1	    MOV BP,3
+ 0140  B0 0C		     1	    MOV AL,12
+ 0142  E8 0000 E	     1	    CALL FillRectangle
+				    RECT 87,37,3,3,12
+ 0145  B9 0057		     1	    MOV CX,87
+ 0148  BA 0025		     1	    MOV DX,37
+ 014B  BE 0003		     1	    MOV SI,3
+ 014E  BD 0003		     1	    MOV BP,3
+ 0151  B0 0C		     1	    MOV AL,12
+ 0153  E8 0000 E	     1	    CALL FillRectangle
+				    RECT 84,40,3,3,12
+ 0156  B9 0054		     1	    MOV CX,84
+ 0159  BA 0028		     1	    MOV DX,40
+ 015C  BE 0003		     1	    MOV SI,3
+ 015F  BD 0003		     1	    MOV BP,3
+ 0162  B0 0C		     1	    MOV AL,12
+ 0164  E8 0000 E	     1	    CALL FillRectangle
+				    RECT 81,43,3,3,12
+ 0167  B9 0051		     1	    MOV CX,81
+ 016A  BA 002B		     1	    MOV DX,43
+ 016D  BE 0003		     1	    MOV SI,3
+ 0170  BD 0003		     1	    MOV BP,3
+ 0173  B0 0C		     1	    MOV AL,12
+ 0175  E8 0000 E	     1	    CALL FillRectangle
+				    RECT 78,46,3,3,12
+ 0178  B9 004E		     1	    MOV CX,78
+ 017B  BA 002E		     1	    MOV DX,46
+ 017E  BE 0003		     1	    MOV SI,3
+ 0181  BD 0003		     1	    MOV BP,3
+ 0184  B0 0C		     1	    MOV AL,12
+ 0186  E8 0000 E	     1	    CALL FillRectangle
+				    RECT 78,49,15,3,12
+ 0189  B9 004E		     1	    MOV CX,78
+ 018C  BA 0031		     1	    MOV DX,49
+ 018F  BE 000F		     1	    MOV SI,15
+ 0192  BD 0003		     1	    MOV BP,3
+ 0195  B0 0C		     1	    MOV AL,12
+ 0197  E8 0000 E	     1	    CALL FillRectangle
+				    RECT 102,31,12,3,6
+ 019A  B9 0066		     1	    MOV CX,102
+ 019D  BA 001F		     1	    MOV DX,31
+ 01A0  BE 000C		     1	    MOV SI,12
+ 01A3  BD 0003		     1	    MOV BP,3
+ 01A6  B0 06		     1	    MOV AL,6
+ 01A8  E8 0000 E	     1	    CALL FillRectangle
+				    RECT 102,34,3,3,6
+ 01AB  B9 0066		     1	    MOV CX,102
+ 01AE  BA 0022		     1	    MOV DX,34
+ 01B1  BE 0003		     1	    MOV SI,3
+ 01B4  BD 0003		     1	    MOV BP,3
+ 01B7  B0 06		     1	    MOV AL,6
+ 01B9  E8 0000 E	     1	    CALL FillRectangle
+				    RECT 114,34,3,3,6
+ 01BC  B9 0072		     1	    MOV CX,114
+ 01BF  BA 0022		     1	    MOV DX,34
+ 01C2  BE 0003		     1	    MOV SI,3
+ 01C5  BD 0003		     1	    MOV BP,3
+ 01C8  B0 06		     1	    MOV AL,6
+ 01CA  E8 0000 E	     1	    CALL FillRectangle
+				    RECT 102,37,3,3,6
+ 01CD  B9 0066		     1	    MOV CX,102
+ 01D0  BA 0025		     1	    MOV DX,37
+ 01D3  BE 0003		     1	    MOV SI,3
+ 01D6  BD 0003		     1	    MOV BP,3
+ 01D9  B0 06		     1	    MOV AL,6
+ 01DB  E8 0000 E	     1	    CALL FillRectangle
+				    RECT 114,37,3,3,6
+ 01DE  B9 0072		     1	    MOV CX,114
+ 01E1  BA 0025		     1	    MOV DX,37
+ 01E4  BE 0003		     1	    MOV SI,3
+ 01E7  BD 0003		     1	    MOV BP,3
+ 01EA  B0 06		     1	    MOV AL,6
+ 01EC  E8 0000 E	     1	    CALL FillRectangle
+				    RECT 102,40,12,3,6
+ 01EF  B9 0066		     1	    MOV CX,102
+ 01F2  BA 0028		     1	    MOV DX,40
+ 01F5  BE 000C		     1	    MOV SI,12
+ 01F8  BD 0003		     1	    MOV BP,3
+ 01FB  B0 06		     1	    MOV AL,6
+ 01FD  E8 0000 E	     1	    CALL FillRectangle
+				    RECT 102,43,3,3,6
+ 0200  B9 0066		     1	    MOV CX,102
+ 0203  BA 002B		     1	    MOV DX,43
+ 0206  BE 0003		     1	    MOV SI,3
+ 0209  BD 0003		     1	    MOV BP,3
+ 020C  B0 06		     1	    MOV AL,6
+ 020E  E8 0000 E	     1	    CALL FillRectangle
+				    RECT 114,43,3,3,6
+ 0211  B9 0072		     1	    MOV CX,114
+ 0214  BA 002B		     1	    MOV DX,43
+ 0217  BE 0003		     1	    MOV SI,3
+ 021A  BD 0003		     1	    MOV BP,3
+ 021D  B0 06		     1	    MOV AL,6
+ 021F  E8 0000 E	     1	    CALL FillRectangle
+				    RECT 102,46,3,3,6
+ 0222  B9 0066		     1	    MOV CX,102
+ 0225  BA 002E		     1	    MOV DX,46
+ 0228  BE 0003		     1	    MOV SI,3
+ 022B  BD 0003		     1	    MOV BP,3
+ 022E  B0 06		     1	    MOV AL,6
+ 0230  E8 0000 E	     1	    CALL FillRectangle
+				    RECT 114,46,3,3,6
+ 0233  B9 0072		     1	    MOV CX,114
+ 0236  BA 002E		     1	    MOV DX,46
+ 0239  BE 0003		     1	    MOV SI,3
+ 023C  BD 0003		     1	    MOV BP,3
+ 023F  B0 06		     1	    MOV AL,6
+ 0241  E8 0000 E	     1	    CALL FillRectangle
+				    RECT 102,49,12,3,6
+ 0244  B9 0066		     1	    MOV CX,102
+ 0247  BA 0031		     1	    MOV DX,49
+ 024A  BE 000C		     1	    MOV SI,12
+ 024D  BD 0003		     1	    MOV BP,3
+ 0250  B0 06		     1	    MOV AL,6
+ 0252  E8 0000 E	     1	    CALL FillRectangle
+				    RECT 126,31,3,3,10
+ 0255  B9 007E		     1	    MOV CX,126
+ 0258  BA 001F		     1	    MOV DX,31
+ 025B  BE 0003		     1	    MOV SI,3
+ 025E  BD 0003		     1	    MOV BP,3
+ 0261  B0 0A		     1	    MOV AL,10
+ 0263  E8 0000 E	     1	    CALL FillRectangle
+				    RECT 126,34,3,3,10
+ 0266  B9 007E		     1	    MOV CX,126
+ 0269  BA 0022		     1	    MOV DX,34
+ 026C  BE 0003		     1	    MOV SI,3
+ 026F  BD 0003		     1	    MOV BP,3
+ 0272  B0 0A		     1	    MOV AL,10
+ 0274  E8 0000 E	     1	    CALL FillRectangle
+				    RECT 126,37,3,3,10
+ 0277  B9 007E		     1	    MOV CX,126
+ 027A  BA 0025		     1	    MOV DX,37
+ 027D  BE 0003		     1	    MOV SI,3
+ 0280  BD 0003		     1	    MOV BP,3
+ 0283  B0 0A		     1	    MOV AL,10
+ 0285  E8 0000 E	     1	    CALL FillRectangle
+				    RECT 126,40,3,3,10
+ 0288  B9 007E		     1	    MOV CX,126
+ 028B  BA 0028		     1	    MOV DX,40
+ 028E  BE 0003		     1	    MOV SI,3
+ 0291  BD 0003		     1	    MOV BP,3
+ 0294  B0 0A		     1	    MOV AL,10
+ 0296  E8 0000 E	     1	    CALL FillRectangle
+				    RECT 126,43,3,3,10
+ 0299  B9 007E		     1	    MOV CX,126
+ 029C  BA 002B		     1	    MOV DX,43
+ 029F  BE 0003		     1	    MOV SI,3
+ 02A2  BD 0003		     1	    MOV BP,3
+ 02A5  B0 0A		     1	    MOV AL,10
+ 02A7  E8 0000 E	     1	    CALL FillRectangle
+				    RECT 126,46,3,3,10
+ 02AA  B9 007E		     1	    MOV CX,126
+ 02AD  BA 002E		     1	    MOV DX,46
+ 02B0  BE 0003		     1	    MOV SI,3
+ 02B3  BD 0003		     1	    MOV BP,3
+ 02B6  B0 0A		     1	    MOV AL,10
+ 02B8  E8 0000 E	     1	    CALL FillRectangle
+				    RECT 126,49,15,3,10
+ 02BB  B9 007E		     1	    MOV CX,126
+ 02BE  BA 0031		     1	    MOV DX,49
+ 02C1  BE 000F		     1	    MOV SI,15
+ 02C4  BD 0003		     1	    MOV BP,3
+ 02C7  B0 0A		     1	    MOV AL,10
+ 02C9  E8 0000 E	     1	    CALL FillRectangle
+				    RECT 153,31,9,3,11
+ 02CC  B9 0099		     1	    MOV CX,153
+ 02CF  BA 001F		     1	    MOV DX,31
+ 02D2  BE 0009		     1	    MOV SI,9
+ 02D5  BD 0003		     1	    MOV BP,3
+ 02D8  B0 0B		     1	    MOV AL,11
+ 02DA  E8 0000 E	     1	    CALL FillRectangle
+				    RECT 150,34,3,3,11
+ 02DD  B9 0096		     1	    MOV CX,150
+ 02E0  BA 0022		     1	    MOV DX,34
+ 02E3  BE 0003		     1	    MOV SI,3
+ 02E6  BD 0003		     1	    MOV BP,3
+ 02E9  B0 0B		     1	    MOV AL,11
+ 02EB  E8 0000 E	     1	    CALL FillRectangle
+				    RECT 162,34,3,3,11
+ 02EE  B9 00A2		     1	    MOV CX,162
+ 02F1  BA 0022		     1	    MOV DX,34
+ 02F4  BE 0003		     1	    MOV SI,3
+ 02F7  BD 0003		     1	    MOV BP,3
+ 02FA  B0 0B		     1	    MOV AL,11
+ 02FC  E8 0000 E	     1	    CALL FillRectangle
+				    RECT 150,37,3,3,11
+ 02FF  B9 0096		     1	    MOV CX,150
+ 0302  BA 0025		     1	    MOV DX,37
+ 0305  BE 0003		     1	    MOV SI,3
+ 0308  BD 0003		     1	    MOV BP,3
+ 030B  B0 0B		     1	    MOV AL,11
+ 030D  E8 0000 E	     1	    CALL FillRectangle
+				    RECT 162,37,3,3,11
+ 0310  B9 00A2		     1	    MOV CX,162
+ 0313  BA 0025		     1	    MOV DX,37
+ 0316  BE 0003		     1	    MOV SI,3
+ 0319  BD 0003		     1	    MOV BP,3
+ 031C  B0 0B		     1	    MOV AL,11
+ 031E  E8 0000 E	     1	    CALL FillRectangle
+				    RECT 150,40,3,3,11
+ 0321  B9 0096		     1	    MOV CX,150
+ 0324  BA 0028		     1	    MOV DX,40
+ 0327  BE 0003		     1	    MOV SI,3
+ 032A  BD 0003		     1	    MOV BP,3
+ 032D  B0 0B		     1	    MOV AL,11
+ 032F  E8 0000 E	     1	    CALL FillRectangle
+				    RECT 162,40,3,3,11
+ 0332  B9 00A2		     1	    MOV CX,162
+ 0335  BA 0028		     1	    MOV DX,40
+ 0338  BE 0003		     1	    MOV SI,3
+ 033B  BD 0003		     1	    MOV BP,3
+ 033E  B0 0B		     1	    MOV AL,11
+ 0340  E8 0000 E	     1	    CALL FillRectangle
+				    RECT 150,43,3,3,11
+ 0343  B9 0096		     1	    MOV CX,150
+ 0346  BA 002B		     1	    MOV DX,43
+ 0349  BE 0003		     1	    MOV SI,3
+ 034C  BD 0003		     1	    MOV BP,3
+ 034F  B0 0B		     1	    MOV AL,11
+ 0351  E8 0000 E	     1	    CALL FillRectangle
+				    RECT 162,43,3,3,11
+ 0354  B9 00A2		     1	    MOV CX,162
+ 0357  BA 002B		     1	    MOV DX,43
+ 035A  BE 0003		     1	    MOV SI,3
+ 035D  BD 0003		     1	    MOV BP,3
+ 0360  B0 0B		     1	    MOV AL,11
+ 0362  E8 0000 E	     1	    CALL FillRectangle
+				    RECT 150,46,3,3,11
+ 0365  B9 0096		     1	    MOV CX,150
+ 0368  BA 002E		     1	    MOV DX,46
+ 036B  BE 0003		     1	    MOV SI,3
+ 036E  BD 0003		     1	    MOV BP,3
+ 0371  B0 0B		     1	    MOV AL,11
+ 0373  E8 0000 E	     1	    CALL FillRectangle
+				    RECT 162,46,3,3,11
+ 0376  B9 00A2		     1	    MOV CX,162
+ 0379  BA 002E		     1	    MOV DX,46
+ 037C  BE 0003		     1	    MOV SI,3
+ 037F  BD 0003		     1	    MOV BP,3
+ 0382  B0 0B		     1	    MOV AL,11
+ 0384  E8 0000 E	     1	    CALL FillRectangle
+				    RECT 153,49,9,3,11
+ 0387  B9 0099		     1	    MOV CX,153
+ 038A  BA 0031		     1	    MOV DX,49
+ 038D  BE 0009		     1	    MOV SI,9
+ 0390  BD 0003		     1	    MOV BP,3
+ 0393  B0 0B		     1	    MOV AL,11
+ 0395  E8 0000 E	     1	    CALL FillRectangle
+				    RECT 177,31,9,3,9
+ 0398  B9 00B1		     1	    MOV CX,177
+ 039B  BA 001F		     1	    MOV DX,31
+ 039E  BE 0009		     1	    MOV SI,9
+ 03A1  BD 0003		     1	    MOV BP,3
+ 03A4  B0 09		     1	    MOV AL,9
+ 03A6  E8 0000 E	     1	    CALL FillRectangle
+				    RECT 174,34,3,3,9
+ 03A9  B9 00AE		     1	    MOV CX,174
+ 03AC  BA 0022		     1	    MOV DX,34
+ 03AF  BE 0003		     1	    MOV SI,3
+ 03B2  BD 0003		     1	    MOV BP,3
+ 03B5  B0 09		     1	    MOV AL,9
+ 03B7  E8 0000 E	     1	    CALL FillRectangle
+				    RECT 186,34,3,3,9
+ 03BA  B9 00BA		     1	    MOV CX,186
+ 03BD  BA 0022		     1	    MOV DX,34
+ 03C0  BE 0003		     1	    MOV SI,3
+ 03C3  BD 0003		     1	    MOV BP,3
+ 03C6  B0 09		     1	    MOV AL,9
+ 03C8  E8 0000 E	     1	    CALL FillRectangle
+				    RECT 174,37,3,3,9
+ 03CB  B9 00AE		     1	    MOV CX,174
+ 03CE  BA 0025		     1	    MOV DX,37
+ 03D1  BE 0003		     1	    MOV SI,3
+ 03D4  BD 0003		     1	    MOV BP,3
+ 03D7  B0 09		     1	    MOV AL,9
+ 03D9  E8 0000 E	     1	    CALL FillRectangle
+				    RECT 174,40,3,3,9
+ 03DC  B9 00AE		     1	    MOV CX,174
+ 03DF  BA 0028		     1	    MOV DX,40
+ 03E2  BE 0003		     1	    MOV SI,3
+ 03E5  BD 0003		     1	    MOV BP,3
+ 03E8  B0 09		     1	    MOV AL,9
+ 03EA  E8 0000 E	     1	    CALL FillRectangle
+				    RECT 174,43,3,3,9
+ 03ED  B9 00AE		     1	    MOV CX,174
+ 03F0  BA 002B		     1	    MOV DX,43
+ 03F3  BE 0003		     1	    MOV SI,3
+ 03F6  BD 0003		     1	    MOV BP,3
+ 03F9  B0 09		     1	    MOV AL,9
+ 03FB  E8 0000 E	     1	    CALL FillRectangle
+				    RECT 174,46,3,3,9
+ 03FE  B9 00AE		     1	    MOV CX,174
+ 0401  BA 002E		     1	    MOV DX,46
+ 0404  BE 0003		     1	    MOV SI,3
+ 0407  BD 0003		     1	    MOV BP,3
+ 040A  B0 09		     1	    MOV AL,9
+ 040C  E8 0000 E	     1	    CALL FillRectangle
+				    RECT 186,46,3,3,9
+ 040F  B9 00BA		     1	    MOV CX,186
+ 0412  BA 002E		     1	    MOV DX,46
+ 0415  BE 0003		     1	    MOV SI,3
+ 0418  BD 0003		     1	    MOV BP,3
+ 041B  B0 09		     1	    MOV AL,9
+ 041D  E8 0000 E	     1	    CALL FillRectangle
+				    RECT 177,49,9,3,9
+ 0420  B9 00B1		     1	    MOV CX,177
+ 0423  BA 0031		     1	    MOV DX,49
+ 0426  BE 0009		     1	    MOV SI,9
+ 0429  BD 0003		     1	    MOV BP,3
+ 042C  B0 09		     1	    MOV AL,9
+ 042E  E8 0000 E	     1	    CALL FillRectangle
+				    RECT 198,31,3,3,13
+ 0431  B9 00C6		     1	    MOV CX,198
+ 0434  BA 001F		     1	    MOV DX,31
+ 0437  BE 0003		     1	    MOV SI,3
+ 043A  BD 0003		     1	    MOV BP,3
+ 043D  B0 0D		     1	    MOV AL,13
+ 043F  E8 0000 E	     1	    CALL FillRectangle
+				    RECT 210,31,3,3,13
+ 0442  B9 00D2		     1	    MOV CX,210
+ 0445  BA 001F		     1	    MOV DX,31
+ 0448  BE 0003		     1	    MOV SI,3
+ 044B  BD 0003		     1	    MOV BP,3
+ 044E  B0 0D		     1	    MOV AL,13
+ 0450  E8 0000 E	     1	    CALL FillRectangle
+				    RECT 198,34,3,3,13
+ 0453  B9 00C6		     1	    MOV CX,198
+ 0456  BA 0022		     1	    MOV DX,34
+ 0459  BE 0003		     1	    MOV SI,3
+ 045C  BD 0003		     1	    MOV BP,3
+ 045F  B0 0D		     1	    MOV AL,13
+ 0461  E8 0000 E	     1	    CALL FillRectangle
+				    RECT 207,34,3,3,13
+ 0464  B9 00CF		     1	    MOV CX,207
+ 0467  BA 0022		     1	    MOV DX,34
+ 046A  BE 0003		     1	    MOV SI,3
+ 046D  BD 0003		     1	    MOV BP,3
+ 0470  B0 0D		     1	    MOV AL,13
+ 0472  E8 0000 E	     1	    CALL FillRectangle
+				    RECT 198,37,3,3,13
+ 0475  B9 00C6		     1	    MOV CX,198
+ 0478  BA 0025		     1	    MOV DX,37
+ 047B  BE 0003		     1	    MOV SI,3
+ 047E  BD 0003		     1	    MOV BP,3
+ 0481  B0 0D		     1	    MOV AL,13
+ 0483  E8 0000 E	     1	    CALL FillRectangle
+				    RECT 204,37,3,3,13
+ 0486  B9 00CC		     1	    MOV CX,204
+ 0489  BA 0025		     1	    MOV DX,37
+ 048C  BE 0003		     1	    MOV SI,3
+ 048F  BD 0003		     1	    MOV BP,3
+ 0492  B0 0D		     1	    MOV AL,13
+ 0494  E8 0000 E	     1	    CALL FillRectangle
+				    RECT 198,40,6,3,13
+ 0497  B9 00C6		     1	    MOV CX,198
+ 049A  BA 0028		     1	    MOV DX,40
+ 049D  BE 0006		     1	    MOV SI,6
+ 04A0  BD 0003		     1	    MOV BP,3
+ 04A3  B0 0D		     1	    MOV AL,13
+ 04A5  E8 0000 E	     1	    CALL FillRectangle
+				    RECT 198,43,3,3,13
+ 04A8  B9 00C6		     1	    MOV CX,198
+ 04AB  BA 002B		     1	    MOV DX,43
+ 04AE  BE 0003		     1	    MOV SI,3
+ 04B1  BD 0003		     1	    MOV BP,3
+ 04B4  B0 0D		     1	    MOV AL,13
+ 04B6  E8 0000 E	     1	    CALL FillRectangle
+				    RECT 204,43,3,3,13
+ 04B9  B9 00CC		     1	    MOV CX,204
+ 04BC  BA 002B		     1	    MOV DX,43
+ 04BF  BE 0003		     1	    MOV SI,3
+ 04C2  BD 0003		     1	    MOV BP,3
+ 04C5  B0 0D		     1	    MOV AL,13
+ 04C7  E8 0000 E	     1	    CALL FillRectangle
+				    RECT 198,46,3,3,13
+ 04CA  B9 00C6		     1	    MOV CX,198
+ 04CD  BA 002E		     1	    MOV DX,46
+ 04D0  BE 0003		     1	    MOV SI,3
+ 04D3  BD 0003		     1	    MOV BP,3
+ 04D6  B0 0D		     1	    MOV AL,13
+ 04D8  E8 0000 E	     1	    CALL FillRectangle
+				    RECT 207,46,3,3,13
+ 04DB  B9 00CF		     1	    MOV CX,207
+ 04DE  BA 002E		     1	    MOV DX,46
+ 04E1  BE 0003		     1	    MOV SI,3
+ 04E4  BD 0003		     1	    MOV BP,3
+ 04E7  B0 0D		     1	    MOV AL,13
+ 04E9  E8 0000 E	     1	    CALL FillRectangle
+				    RECT 198,49,3,3,13
+ 04EC  B9 00C6		     1	    MOV CX,198
+ 04EF  BA 0031		     1	    MOV DX,49
+ 04F2  BE 0003		     1	    MOV SI,3
+ 04F5  BD 0003		     1	    MOV BP,3
+ 04F8  B0 0D		     1	    MOV AL,13
+ 04FA  E8 0000 E	     1	    CALL FillRectangle
+				    RECT 210,49,3,3,13
+ 04FD  B9 00D2		     1	    MOV CX,210
+ 0500  BA 0031		     1	    MOV DX,49
+ 0503  BE 0003		     1	    MOV SI,3
+ 0506  BD 0003		     1	    MOV BP,3
+ 0509  B0 0D		     1	    MOV AL,13
+ 050B  E8 0000 E	     1	    CALL FillRectangle
+				    RECT 225,31,12,3,4
+ 050E  B9 00E1		     1	    MOV CX,225
+ 0511  BA 001F		     1	    MOV DX,31
+ 0514  BE 000C		     1	    MOV SI,12
+ 0517  BD 0003		     1	    MOV BP,3
+ 051A  B0 04		     1	    MOV AL,4
+ 051C  E8 0000 E	     1	    CALL FillRectangle
+				    RECT 222,34,3,3,4
+ 051F  B9 00DE		     1	    MOV CX,222
+ 0522  BA 0022		     1	    MOV DX,34
+ 0525  BE 0003		     1	    MOV SI,3
+ 0528  BD 0003		     1	    MOV BP,3
+ 052B  B0 04		     1	    MOV AL,4
+ 052D  E8 0000 E	     1	    CALL FillRectangle
+				    RECT 222,37,3,3,4
+ 0530  B9 00DE		     1	    MOV CX,222
+ 0533  BA 0025		     1	    MOV DX,37
+ 0536  BE 0003		     1	    MOV SI,3
+ 0539  BD 0003		     1	    MOV BP,3
+ 053C  B0 04		     1	    MOV AL,4
+ 053E  E8 0000 E	     1	    CALL FillRectangle
+				    RECT 225,40,9,3,4
+ 0541  B9 00E1		     1	    MOV CX,225
+ 0544  BA 0028		     1	    MOV DX,40
+ 0547  BE 0009		     1	    MOV SI,9
+ 054A  BD 0003		     1	    MOV BP,3
+ 054D  B0 04		     1	    MOV AL,4
+ 054F  E8 0000 E	     1	    CALL FillRectangle
+				    RECT 234,43,3,3,4
+ 0552  B9 00EA		     1	    MOV CX,234
+ 0555  BA 002B		     1	    MOV DX,43
+ 0558  BE 0003		     1	    MOV SI,3
+ 055B  BD 0003		     1	    MOV BP,3
+ 055E  B0 04		     1	    MOV AL,4
+ 0560  E8 0000 E	     1	    CALL FillRectangle
+				    RECT 234,46,3,3,4
+ 0563  B9 00EA		     1	    MOV CX,234
+ 0566  BA 002E		     1	    MOV DX,46
+ 0569  BE 0003		     1	    MOV SI,3
+ 056C  BD 0003		     1	    MOV BP,3
+ 056F  B0 04		     1	    MOV AL,4
+ 0571  E8 0000 E	     1	    CALL FillRectangle
+				    RECT 222,49,12,3,4
+ 0574  B9 00DE		     1	    MOV CX,222
+ 0577  BA 0031		     1	    MOV DX,49
+ 057A  BE 000C		     1	    MOV SI,12
+ 057D  BD 0003		     1	    MOV BP,3
+ 0580  B0 04		     1	    MOV AL,4
+ 0582  E8 0000 E	     1	    CALL FillRectangle
+ 0585  C3			    RET
+ 0586				DrawLogo ENDP
+ 0586				DrawCredits PROC
+				    TEXTAT 136,36,1,CreditsTitle
+ 0586  B9 0088		     1	    MOV CX,136
+ 0589  BA 0024		     1	    MOV DX,36
+ 058C  B0 01		     1	    MOV AL,1
+ 058E  BE 0062 R	     1	    MOV SI,OFFSET CreditsTitle
+ 0591  E8 0000 E	     1	    CALL DrawText
+				    RECT 25,50,270,1,1
+ 0594  B9 0019		     1	    MOV CX,25
+ 0597  BA 0032		     1	    MOV DX,50
+ 059A  BE 010E		     1	    MOV SI,270
+ 059D  BD 0001		     1	    MOV BP,1
+ 05A0  B0 01		     1	    MOV AL,1
+ 05A2  E8 0000 E	     1	    CALL FillRectangle
+				    TEXTAT 68,65,0,Credits1
+ 05A5  B9 0044		     1	    MOV CX,68
+ 05A8  BA 0041		     1	    MOV DX,65
+ 05AB  B0 00		     1	    MOV AL,0
+ 05AD  BE 006B R	     1	    MOV SI,OFFSET Credits1
+ 05B0  E8 0000 E	     1	    CALL DrawText
+				    TEXTAT 80,85,0,Credits2
+ 05B3  B9 0050		     1	    MOV CX,80
+ 05B6  BA 0055		     1	    MOV DX,85
+ 05B9  B0 00		     1	    MOV AL,0
+ 05BB  BE 0089 R	     1	    MOV SI,OFFSET Credits2
+ 05BE  E8 0000 E	     1	    CALL DrawText
+				    TEXTAT 88,105,0,Credits3
+ 05C1  B9 0058		     1	    MOV CX,88
+ 05C4  BA 0069		     1	    MOV DX,105
+ 05C7  B0 00		     1	    MOV AL,0
+ 05C9  BE 00A3 R	     1	    MOV SI,OFFSET Credits3
+ 05CC  E8 0000 E	     1	    CALL DrawText
+				    TEXTAT 106,125,0,Credits4
+ 05CF  B9 006A		     1	    MOV CX,106
+ 05D2  BA 007D		     1	    MOV DX,125
+ 05D5  B0 00		     1	    MOV AL,0
+ 05D7  BE 00BB R	     1	    MOV SI,OFFSET Credits4
+ 05DA  E8 0000 E	     1	    CALL DrawText
+				    TEXTAT 94,170,1,Credits5
+ 05DD  B9 005E		     1	    MOV CX,94
+ 05E0  BA 00AA		     1	    MOV DX,170
+ 05E3  B0 01		     1	    MOV AL,1
+ 05E5  BE 00CE R	     1	    MOV SI,OFFSET Credits5
+ 05E8  E8 0000 E	     1	    CALL DrawText
+ 05EB  C3			    RET
+ 05EC				DrawCredits ENDP
+
+				END
+Microsoft (R) Macro Assembler Version 14.52.37029.0	    11/30/26 00:52:39
+Presentation\StartScreen.asm				     Symbols 2 - 1
+
+
+
+
+Macros:
+
+                N a m e                 Type
+
+RECT . . . . . . . . . . . . . .	Proc
+TEXTAT . . . . . . . . . . . . .	Proc
+
+
+Segments and Groups:
+
+                N a m e                 Size     Length   Align   Combine Class
+
+DGROUP . . . . . . . . . . . . .	GROUP
+_DATA  . . . . . . . . . . . . .	16 Bit	 00E4	  Word	  Public  'DATA'	
+_TEXT  . . . . . . . . . . . . .	16 Bit	 05EC	  Word	  Public  'CODE'	
+
+
+Procedures, parameters, and locals:
+
+                N a m e                 Type     Value    Attr
+
+DrawCredits  . . . . . . . . . .	P Near	 0586	  _TEXT	Length= 0066 Public
+DrawLogo . . . . . . . . . . . .	P Near	 0123	  _TEXT	Length= 0463 Public
+DrawMenu . . . . . . . . . . . .	P Near	 0000	  _TEXT	Length= 0115 Public
+  MenuMusicText  . . . . . . . .	L Near	 00E5	  _TEXT	
+MenuItem . . . . . . . . . . . .	P Near	 0115	  _TEXT	Length= 000E Public
+  ItemColor  . . . . . . . . . .	L Near	 011F	  _TEXT	
+
+
+Symbols:
+
+                N a m e                 Type     Value    Attr
+
+@CodeSize  . . . . . . . . . . .	Number	 0000h	 
+@DataSize  . . . . . . . . . . .	Number	 0000h	 
+@Interface . . . . . . . . . . .	Number	 0000h	 
+@Model . . . . . . . . . . . . .	Number	 0002h	 
+@code  . . . . . . . . . . . . .	Text   	 _TEXT
+@data  . . . . . . . . . . . . .	Text   	 DGROUP
+@fardata?  . . . . . . . . . . .	Text   	 FAR_BSS
+@fardata . . . . . . . . . . . .	Text   	 FAR_DATA
+@stack . . . . . . . . . . . . .	Text   	 DGROUP
+Creditos . . . . . . . . . . . .	Byte	 003C	  _DATA	
+Credits1 . . . . . . . . . . . .	Byte	 006B	  _DATA	
+Credits2 . . . . . . . . . . . .	Byte	 0089	  _DATA	
+Credits3 . . . . . . . . . . . .	Byte	 00A3	  _DATA	
+Credits4 . . . . . . . . . . . .	Byte	 00BB	  _DATA	
+Credits5 . . . . . . . . . . . .	Byte	 00CE	  _DATA	
+CreditsTitle . . . . . . . . . .	Byte	 0062	  _DATA	
+DrawText . . . . . . . . . . . .	L Near	 0000	  External
+FillRectangle  . . . . . . . . .	L Near	 0000	  External
+Footer . . . . . . . . . . . . .	Byte	 0016	  _DATA	
+GameSubtitle . . . . . . . . . .	Byte	 0000	  _DATA	
+Jugar  . . . . . . . . . . . . .	Byte	 0036	  _DATA	
+MusicEnabled . . . . . . . . . .	Byte	 0000	  External
+MusicOff . . . . . . . . . . . .	Byte	 0050	  _DATA	
+MusicOn  . . . . . . . . . . . .	Byte	 0045	  _DATA	
+Nav  . . . . . . . . . . . . . .	Byte	 0026	  _DATA	
+Salir  . . . . . . . . . . . . .	Byte	 005C	  _DATA	
+Selection  . . . . . . . . . . .	Byte	 0000	  External
+
+	   0 Warnings
+	   0 Errors

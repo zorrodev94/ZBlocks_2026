@@ -1,0 +1,496 @@
+Microsoft (R) Macro Assembler Version 14.52.37029.0	    11/30/26 00:52:39
+Core\Game.asm						     Page 1 - 1
+
+
+				
+				; #REGION DIRECTIVAS
+				.MODEL SMALL
+				PUBLIC Mode, Dirty, Selection, MusicEnabled, Board, Score, PieceX, PieceY, PieceKind, Rotation, NextKind
+				PUBLIC GameKey, GameTick, PieceColors
+				EXTRN GetShape:NEAR
+				
+				
+				; #REGION DATOS
+ 0000				.DATA
+ 0000 00			Mode DB 0
+ 0001 01			Dirty DB 1
+ 0002 00			Selection DB 0
+ 0003 01			MusicEnabled DB 1
+ 0004  0028 [			Board DB 40 DUP(0)
+        00
+       ]
+ 002C 0000			Score DW 0
+ 002E 01			PieceX DB 1
+ 002F 00			PieceY DB 0
+ 0030 00			PieceKind DB 0
+ 0031 00			Rotation DB 0
+ 0032 01			NextKind DB 1
+ 0033 0D 0E 09 0A 0B 0C		PieceColors DB 13,14,9,10,11,12,6
+       06
+ 003A 00			Gravity DB 0
+ 003B 00			OverTicks DB 0
+ 003C 3039			Seed DW 12345
+ 003E 00			OldX DB 0
+ 003F 00			OldY DB 0
+ 0040 00			OldRot DB 0
+ 0041 00			CellX DB 0
+ 0042 00			CellY DB 0
+				; #REGION PROCEDIMIENTOS
+ 0000				.CODE
+				; CF=1 si algun bloque queda fuera o sobre una celda ocupada.
+ 0000				CanPlace PROC
+ 0000  E8 0000 E		    CALL GetShape
+ 0003  B9 0004			    MOV CX,4
+ 0006				CheckCell:
+ 0006  8A 04			    MOV AL,[SI]
+ 0008  02 06 002E R		    ADD AL,PieceX
+ 000C  3C 05			    CMP AL,5
+ 000E  73 25			    JAE InvalidCell
+ 0010  8A D8			    MOV BL,AL
+ 0012  8A 44 01			    MOV AL,[SI+1]
+ 0015  02 06 002F R		    ADD AL,PieceY
+ 0019  3C 08			    CMP AL,8
+ 001B  73 18			    JAE InvalidCell
+ 001D  B4 05			    MOV AH,5
+ 001F  F6 E4			    MUL AH
+ 0021  02 C3			    ADD AL,BL
+ 0023  32 E4			    XOR AH,AH
+ 0025  8B D8			    MOV BX,AX
+ 0027  80 BF 0004 R 00		    CMP Board[BX],0
+ 002C  75 07			    JNE InvalidCell
+ 002E  83 C6 02			    ADD SI,2
+ 0031  E2 D3			    LOOP CheckCell
+ 0033  F8			    CLC
+ 0034  C3			    RET
+ 0035				InvalidCell:
+ 0035  F9			    STC
+ 0036  C3			    RET
+ 0037				CanPlace ENDP
+				
+ 0037				RandomKind PROC
+ 0037  A1 003C R		    MOV AX,Seed
+ 003A  BB 6255			    MOV BX,25173
+ 003D  F7 E3			    MUL BX
+ 003F  05 3619			    ADD AX,13849
+ 0042  A3 003C R		    MOV Seed,AX
+ 0045  33 D2			    XOR DX,DX
+ 0047  BB 0007			    MOV BX,7
+ 004A  F7 F3			    DIV BX
+ 004C  8A C2			    MOV AL,DL
+ 004E  C3			    RET
+ 004F				RandomKind ENDP
+ 004F				Spawn PROC
+ 004F  A0 0032 R		    MOV AL,NextKind
+ 0052  A2 0030 R		    MOV PieceKind,AL
+ 0055  E8 FFDF			    CALL RandomKind
+ 0058  A2 0032 R		    MOV NextKind,AL
+ 005B  C6 06 002E R 01		    MOV PieceX,1
+ 0060  C6 06 002F R 00		    MOV PieceY,0
+ 0065  C6 06 0031 R 00		    MOV Rotation,0
+ 006A  C6 06 003A R 00		    MOV Gravity,0
+ 006F  E8 FF8E			    CALL CanPlace
+ 0072  73 03			    JNC SpawnDone
+ 0074  E8 0024			    CALL EndGame
+ 0077				SpawnDone:
+ 0077  C3			    RET
+ 0078				Spawn ENDP
+ 0078				NewGame PROC
+ 0078  BB 0000			    MOV BX,0
+ 007B				ClearBoard:
+ 007B  C6 87 0004 R 00		    MOV Board[BX],0
+ 0080  43			    INC BX
+ 0081  83 FB 28			    CMP BX,40
+ 0084  72 F5			    JB ClearBoard
+ 0086  C7 06 002C R 0000	    MOV Score,0
+ 008C  C6 06 0000 R 01		    MOV Mode,1
+ 0091  E8 FFA3			    CALL RandomKind
+ 0094  A2 0032 R		    MOV NextKind,AL
+ 0097  E8 FFB5			    CALL Spawn
+ 009A  C3			    RET
+ 009B				NewGame ENDP
+ 009B				EndGame PROC
+ 009B  C6 06 0000 R 04		    MOV Mode,4
+ 00A0  C6 06 003B R 5B		    MOV OverTicks,91
+ 00A5  C6 06 0001 R 01		    MOV Dirty,1
+ 00AA  C3			    RET
+ 00AB				EndGame ENDP
+				
+				; Compactacion: examina de abajo hacia arriba y repite fila borrada.
+ 00AB				ClearRows PROC
+ 00AB  BF 0023			    MOV DI,35
+ 00AE				CheckRow:
+ 00AE  8B DF			    MOV BX,DI
+ 00B0  B9 0005			    MOV CX,5
+ 00B3				CheckFull:
+ 00B3  80 BF 0004 R 00		    CMP Board[BX],0
+ 00B8  74 2C			    JE NotFull
+ 00BA  43			    INC BX
+ 00BB  E2 F6			    LOOP CheckFull
+ 00BD  FF 06 002C R		    INC Score
+ 00C1  8B DF			    MOV BX,DI
+ 00C3  83 C3 04			    ADD BX,4
+ 00C6				ShiftCells:
+ 00C6  83 FB 05			    CMP BX,5
+ 00C9  72 0B			    JB ClearTop
+ 00CB  8A 87 FFFF R		    MOV AL,Board[BX-5]
+ 00CF  88 87 0004 R		    MOV Board[BX],AL
+ 00D3  4B			    DEC BX
+ 00D4  EB F0			    JMP ShiftCells
+ 00D6				ClearTop:
+ 00D6  BB 0000			    MOV BX,0
+ 00D9				ZeroTop:
+ 00D9  C6 87 0004 R 00		    MOV Board[BX],0
+ 00DE  43			    INC BX
+ 00DF  83 FB 05			    CMP BX,5
+ 00E2  72 F5			    JB ZeroTop
+ 00E4  EB C8			    JMP CheckRow
+ 00E6				NotFull:
+ 00E6  83 EF 05			    SUB DI,5
+ 00E9  79 C3			    JNS CheckRow
+ 00EB  C3			    RET
+ 00EC				ClearRows ENDP
+				
+				; Regla propia: una columna completa despues de limpiar filas pierde.
+ 00EC				CheckColumns PROC
+ 00EC  33 FF			    XOR DI,DI
+ 00EE				ColumnLoop:
+ 00EE  8B DF			    MOV BX,DI
+ 00F0  B9 0008			    MOV CX,8
+ 00F3				ColumnCell:
+ 00F3  80 BF 0004 R 00		    CMP Board[BX],0
+ 00F8  74 09			    JE NextColumn
+ 00FA  83 C3 05			    ADD BX,5
+ 00FD  E2 F4			    LOOP ColumnCell
+ 00FF  E8 FF99			    CALL EndGame
+ 0102  C3			    RET
+ 0103				NextColumn:
+ 0103  47			    INC DI
+ 0104  83 FF 05			    CMP DI,5
+ 0107  72 E5			    JB ColumnLoop
+ 0109  C3			    RET
+ 010A				CheckColumns ENDP
+ 010A				LockPiece PROC
+ 010A  E8 0000 E		    CALL GetShape
+ 010D  B9 0004			    MOV CX,4
+ 0110				LockCell:
+ 0110  8A 04			    MOV AL,[SI]
+ 0112  02 06 002E R		    ADD AL,PieceX
+ 0116  8A D8			    MOV BL,AL
+ 0118  8A 44 01			    MOV AL,[SI+1]
+ 011B  02 06 002F R		    ADD AL,PieceY
+ 011F  B4 05			    MOV AH,5
+ 0121  F6 E4			    MUL AH
+ 0123  02 C3			    ADD AL,BL
+ 0125  32 E4			    XOR AH,AH
+ 0127  8B D8			    MOV BX,AX
+ 0129  33 C0			    XOR AX,AX
+ 012B  A0 0030 R		    MOV AL,PieceKind
+ 012E  8B F8			    MOV DI,AX
+ 0130  8A 85 0033 R		    MOV AL,PieceColors[DI]
+ 0134  88 87 0004 R		    MOV Board[BX],AL
+ 0138  83 C6 02			    ADD SI,2
+ 013B  E2 D3			    LOOP LockCell
+ 013D  E8 FF6B			    CALL ClearRows
+ 0140  E8 FFA9			    CALL CheckColumns
+ 0143  80 3E 0000 R 04		    CMP Mode,4
+ 0148  74 03			    JE LockDone
+ 014A  E8 FF02			    CALL Spawn
+ 014D				LockDone:
+ 014D  C3			    RET
+ 014E				LockPiece ENDP
+ 014E				Fall PROC
+ 014E  FE 06 002F R		    INC PieceY
+ 0152  E8 FEAB			    CALL CanPlace
+ 0155  73 07			    JNC FallDone
+ 0157  FE 0E 002F R		    DEC PieceY
+ 015B  E8 FFAC			    CALL LockPiece
+ 015E				FallDone:
+ 015E  C6 06 0001 R 01		    MOV Dirty,1
+ 0163  C3			    RET
+ 0164				Fall ENDP
+ 0164				GameTick PROC
+ 0164  80 3E 0000 R 04		    CMP Mode,4
+ 0169  75 17			    JNE TickPlaying
+ 016B  FE 0E 003B R		    DEC OverTicks
+ 016F  75 2B			    JNZ TickDone
+ 0171  C6 06 0000 R 00		    MOV Mode,0
+ 0176  C6 06 0002 R 00		    MOV Selection,0
+ 017B  C6 06 0001 R 01		    MOV Dirty,1
+ 0180  EB 1A			    JMP TickDone
+ 0182				TickPlaying:
+ 0182  80 3E 0000 R 01		    CMP Mode,1
+ 0187  75 13			    JNE TickDone
+ 0189  FE 06 003A R		    INC Gravity
+ 018D  80 3E 003A R 12		    CMP Gravity,18
+ 0192  72 08			    JB TickDone
+ 0194  C6 06 003A R 00		    MOV Gravity,0
+ 0199  E8 FFB2			    CALL Fall
+ 019C				TickDone:
+ 019C  C3			    RET
+ 019D				GameTick ENDP
+				
+				; Entrada AX: ASCII en AL, scan code en AH (BIOS INT 16h).
+ 019D				GameKey PROC
+ 019D  3C 6D			    CMP AL,'m'
+ 019F  74 31			    JE ToggleMusic
+ 01A1  3C 4D			    CMP AL,'M'
+ 01A3  74 2D			    JE ToggleMusic
+ 01A5  80 3E 0000 R 00		    CMP Mode,0
+ 01AA  75 02			    JNE KeyNotMenu
+ 01AC  EB 39			    JMP MenuKey
+ 01AE				KeyNotMenu:
+ 01AE  80 3E 0000 R 01		    CMP Mode,1
+ 01B3  75 03			    JNE KeyNotPlaying
+ 01B5  E9 0083			    JMP PlayKey
+ 01B8				KeyNotPlaying:
+ 01B8  80 3E 0000 R 02		    CMP Mode,2
+ 01BD  75 03			    JNE KeyNotPause
+ 01BF  E9 00E2			    JMP PauseKey
+ 01C2				KeyNotPause:
+ 01C2  80 3E 0000 R 03		    CMP Mode,3
+ 01C7  75 08			    JNE KeyDone
+ 01C9  3C 1B			    CMP AL,27
+ 01CB  74 0D			    JE ReturnMenu
+ 01CD  3C 0D			    CMP AL,13
+ 01CF  74 09			    JE ReturnMenu
+ 01D1				KeyDone:
+ 01D1  C3			    RET
+ 01D2				ToggleMusic:
+ 01D2  80 36 0003 R 01		    XOR MusicEnabled,1
+ 01D7  E9 0121			    JMP Changed
+ 01DA				ReturnMenu:
+ 01DA  C6 06 0000 R 00		    MOV Mode,0
+ 01DF  C6 06 0002 R 00		    MOV Selection,0
+ 01E4  E9 0114			    JMP Changed
+ 01E7				MenuKey:
+ 01E7  80 FC 48			    CMP AH,48h
+ 01EA  74 36			    JE MenuUp
+ 01EC  80 FC 50			    CMP AH,50h
+ 01EF  74 3E			    JE MenuDown
+ 01F1  3C 1B			    CMP AL,27
+ 01F3  74 19			    JE Quit
+ 01F5  3C 0D			    CMP AL,13
+ 01F7  75 D8			    JNE KeyDone
+ 01F9  80 3E 0002 R 00		    CMP Selection,0
+ 01FE  74 14			    JE StartNew
+ 0200  80 3E 0002 R 01		    CMP Selection,1
+ 0205  74 13			    JE Credits
+ 0207  80 3E 0002 R 02		    CMP Selection,2
+ 020C  74 C4			    JE ToggleMusic
+ 020E				Quit:
+ 020E  C6 06 0000 R 05		    MOV Mode,5
+ 0213  C3			    RET
+ 0214				StartNew:
+ 0214  E8 FE61			    CALL NewGame
+ 0217  E9 00E1			    JMP Changed
+ 021A				Credits:
+ 021A  C6 06 0000 R 03		    MOV Mode,3
+ 021F  E9 00D9			    JMP Changed
+ 0222				MenuUp:
+ 0222  80 06 0002 R 03		    ADD Selection,3
+ 0227  80 26 0002 R 03		    AND Selection,3
+ 022C  E9 00CC			    JMP Changed
+ 022F				MenuDown:
+ 022F  FE 06 0002 R		    INC Selection
+ 0233  80 26 0002 R 03		    AND Selection,3
+ 0238  E9 00C0			    JMP Changed
+ 023B				PlayKey:
+ 023B  3C 1B			    CMP AL,27
+ 023D  74 59			    JE EnterPause
+ 023F  3C 70			    CMP AL,'p'
+ 0241  74 55			    JE EnterPause
+ 0243  3C 50			    CMP AL,'P'
+ 0245  74 51			    JE EnterPause
+ 0247  80 FC 50			    CMP AH,50h
+ 024A  74 43			    JE ManualFall
+ 024C  A0 002E R		    MOV AL,PieceX
+ 024F  A2 003E R		    MOV OldX,AL
+ 0252  A0 0031 R		    MOV AL,Rotation
+ 0255  A2 0040 R		    MOV OldRot,AL
+ 0258  80 FC 4B			    CMP AH,4Bh
+ 025B  74 0B			    JE MoveLeft
+ 025D  80 FC 4D			    CMP AH,4Dh
+ 0260  74 0C			    JE MoveRight
+ 0262  80 FC 48			    CMP AH,48h
+ 0265  74 0D			    JE RotatePiece
+ 0267  C3			    RET
+ 0268				MoveLeft:
+ 0268  FE 0E 002E R		    DEC PieceX
+ 026C  EB 0F			    JMP ValidateMove
+ 026E				MoveRight:
+ 026E  FE 06 002E R		    INC PieceX
+ 0272  EB 09			    JMP ValidateMove
+ 0274				RotatePiece:
+ 0274  FE 06 0031 R		    INC Rotation
+ 0278  80 26 0031 R 03		    AND Rotation,3
+ 027D				ValidateMove:
+ 027D  E8 FD80			    CALL CanPlace
+ 0280  73 79			    JNC Changed
+ 0282  A0 003E R		    MOV AL,OldX
+ 0285  A2 002E R		    MOV PieceX,AL
+ 0288  A0 0040 R		    MOV AL,OldRot
+ 028B  A2 0031 R		    MOV Rotation,AL
+ 028E  C3			    RET
+ 028F				ManualFall:
+ 028F  C6 06 003A R 00		    MOV Gravity,0
+ 0294  E8 FEB7			    CALL Fall
+ 0297  C3			    RET
+ 0298				EnterPause:
+ 0298  C6 06 0000 R 02		    MOV Mode,2
+ 029D  C6 06 0002 R 00		    MOV Selection,0
+ 02A2  EB 57			    JMP Changed
+ 02A4				PauseKey:
+ 02A4  3C 1B			    CMP AL,27
+ 02A6  74 4E			    JE ResumeGame
+ 02A8  3C 70			    CMP AL,'p'
+ 02AA  74 4A			    JE ResumeGame
+ 02AC  3C 50			    CMP AL,'P'
+ 02AE  74 46			    JE ResumeGame
+ 02B0  80 FC 48			    CMP AH,48h
+ 02B3  74 1D			    JE PauseUp
+ 02B5  80 FC 50			    CMP AH,50h
+ 02B8  74 2A			    JE PauseDown
+ 02BA  3C 0D			    CMP AL,13
+ 02BC  75 42			    JNE PauseDone
+ 02BE  80 3E 0002 R 00		    CMP Selection,0
+ 02C3  74 31			    JE ResumeGame
+ 02C5  80 3E 0002 R 01		    CMP Selection,1
+ 02CA  74 03			    JE PauseMusic
+ 02CC  E9 FF0B			    JMP ReturnMenu
+ 02CF				PauseMusic:
+ 02CF  E9 FF00			    JMP ToggleMusic
+ 02D2				PauseUp:
+ 02D2  80 3E 0002 R 00		    CMP Selection,0
+ 02D7  75 05			    JNE PauseDec
+ 02D9  C6 06 0002 R 03		    MOV Selection,3
+ 02DE				PauseDec:
+ 02DE  FE 0E 0002 R		    DEC Selection
+ 02E2  EB 17			    JMP Changed
+ 02E4				PauseDown:
+ 02E4  FE 06 0002 R		    INC Selection
+ 02E8  80 3E 0002 R 03		    CMP Selection,3
+ 02ED  72 0C			    JB Changed
+ 02EF  C6 06 0002 R 00		    MOV Selection,0
+ 02F4  EB 05			    JMP Changed
+ 02F6				ResumeGame:
+ 02F6  C6 06 0000 R 01		    MOV Mode,1
+ 02FB				Changed:
+ 02FB  C6 06 0001 R 01		    MOV Dirty,1
+ 0300				PauseDone:
+ 0300  C3			    RET
+ 0301				GameKey ENDP
+				END
+Microsoft (R) Macro Assembler Version 14.52.37029.0	    11/30/26 00:52:39
+Core\Game.asm						     Symbols 2 - 1
+
+
+
+
+Segments and Groups:
+
+                N a m e                 Size     Length   Align   Combine Class
+
+DGROUP . . . . . . . . . . . . .	GROUP
+_DATA  . . . . . . . . . . . . .	16 Bit	 0043	  Word	  Public  'DATA'	
+_TEXT  . . . . . . . . . . . . .	16 Bit	 0301	  Word	  Public  'CODE'	
+
+
+Procedures, parameters, and locals:
+
+                N a m e                 Type     Value    Attr
+
+CanPlace . . . . . . . . . . . .	P Near	 0000	  _TEXT	Length= 0037 Public
+  CheckCell  . . . . . . . . . .	L Near	 0006	  _TEXT	
+  InvalidCell  . . . . . . . . .	L Near	 0035	  _TEXT	
+CheckColumns . . . . . . . . . .	P Near	 00EC	  _TEXT	Length= 001E Public
+  ColumnLoop . . . . . . . . . .	L Near	 00EE	  _TEXT	
+  ColumnCell . . . . . . . . . .	L Near	 00F3	  _TEXT	
+  NextColumn . . . . . . . . . .	L Near	 0103	  _TEXT	
+ClearRows  . . . . . . . . . . .	P Near	 00AB	  _TEXT	Length= 0041 Public
+  CheckRow . . . . . . . . . . .	L Near	 00AE	  _TEXT	
+  CheckFull  . . . . . . . . . .	L Near	 00B3	  _TEXT	
+  ShiftCells . . . . . . . . . .	L Near	 00C6	  _TEXT	
+  ClearTop . . . . . . . . . . .	L Near	 00D6	  _TEXT	
+  ZeroTop  . . . . . . . . . . .	L Near	 00D9	  _TEXT	
+  NotFull  . . . . . . . . . . .	L Near	 00E6	  _TEXT	
+EndGame  . . . . . . . . . . . .	P Near	 009B	  _TEXT	Length= 0010 Public
+Fall . . . . . . . . . . . . . .	P Near	 014E	  _TEXT	Length= 0016 Public
+  FallDone . . . . . . . . . . .	L Near	 015E	  _TEXT	
+GameKey  . . . . . . . . . . . .	P Near	 019D	  _TEXT	Length= 0164 Public
+  KeyNotMenu . . . . . . . . . .	L Near	 01AE	  _TEXT	
+  KeyNotPlaying  . . . . . . . .	L Near	 01B8	  _TEXT	
+  KeyNotPause  . . . . . . . . .	L Near	 01C2	  _TEXT	
+  KeyDone  . . . . . . . . . . .	L Near	 01D1	  _TEXT	
+  ToggleMusic  . . . . . . . . .	L Near	 01D2	  _TEXT	
+  ReturnMenu . . . . . . . . . .	L Near	 01DA	  _TEXT	
+  MenuKey  . . . . . . . . . . .	L Near	 01E7	  _TEXT	
+  Quit . . . . . . . . . . . . .	L Near	 020E	  _TEXT	
+  StartNew . . . . . . . . . . .	L Near	 0214	  _TEXT	
+  Credits  . . . . . . . . . . .	L Near	 021A	  _TEXT	
+  MenuUp . . . . . . . . . . . .	L Near	 0222	  _TEXT	
+  MenuDown . . . . . . . . . . .	L Near	 022F	  _TEXT	
+  PlayKey  . . . . . . . . . . .	L Near	 023B	  _TEXT	
+  MoveLeft . . . . . . . . . . .	L Near	 0268	  _TEXT	
+  MoveRight  . . . . . . . . . .	L Near	 026E	  _TEXT	
+  RotatePiece  . . . . . . . . .	L Near	 0274	  _TEXT	
+  ValidateMove . . . . . . . . .	L Near	 027D	  _TEXT	
+  ManualFall . . . . . . . . . .	L Near	 028F	  _TEXT	
+  EnterPause . . . . . . . . . .	L Near	 0298	  _TEXT	
+  PauseKey . . . . . . . . . . .	L Near	 02A4	  _TEXT	
+  PauseMusic . . . . . . . . . .	L Near	 02CF	  _TEXT	
+  PauseUp  . . . . . . . . . . .	L Near	 02D2	  _TEXT	
+  PauseDec . . . . . . . . . . .	L Near	 02DE	  _TEXT	
+  PauseDown  . . . . . . . . . .	L Near	 02E4	  _TEXT	
+  ResumeGame . . . . . . . . . .	L Near	 02F6	  _TEXT	
+  Changed  . . . . . . . . . . .	L Near	 02FB	  _TEXT	
+  PauseDone  . . . . . . . . . .	L Near	 0300	  _TEXT	
+GameTick . . . . . . . . . . . .	P Near	 0164	  _TEXT	Length= 0039 Public
+  TickPlaying  . . . . . . . . .	L Near	 0182	  _TEXT	
+  TickDone . . . . . . . . . . .	L Near	 019C	  _TEXT	
+LockPiece  . . . . . . . . . . .	P Near	 010A	  _TEXT	Length= 0044 Public
+  LockCell . . . . . . . . . . .	L Near	 0110	  _TEXT	
+  LockDone . . . . . . . . . . .	L Near	 014D	  _TEXT	
+NewGame  . . . . . . . . . . . .	P Near	 0078	  _TEXT	Length= 0023 Public
+  ClearBoard . . . . . . . . . .	L Near	 007B	  _TEXT	
+RandomKind . . . . . . . . . . .	P Near	 0037	  _TEXT	Length= 0018 Public
+Spawn  . . . . . . . . . . . . .	P Near	 004F	  _TEXT	Length= 0029 Public
+  SpawnDone  . . . . . . . . . .	L Near	 0077	  _TEXT	
+
+
+Symbols:
+
+                N a m e                 Type     Value    Attr
+
+@CodeSize  . . . . . . . . . . .	Number	 0000h	 
+@DataSize  . . . . . . . . . . .	Number	 0000h	 
+@Interface . . . . . . . . . . .	Number	 0000h	 
+@Model . . . . . . . . . . . . .	Number	 0002h	 
+@code  . . . . . . . . . . . . .	Text   	 _TEXT
+@data  . . . . . . . . . . . . .	Text   	 DGROUP
+@fardata?  . . . . . . . . . . .	Text   	 FAR_BSS
+@fardata . . . . . . . . . . . .	Text   	 FAR_DATA
+@stack . . . . . . . . . . . . .	Text   	 DGROUP
+Board  . . . . . . . . . . . . .	Byte	 0004	  _DATA	Public
+CellX  . . . . . . . . . . . . .	Byte	 0041	  _DATA	
+CellY  . . . . . . . . . . . . .	Byte	 0042	  _DATA	
+Dirty  . . . . . . . . . . . . .	Byte	 0001	  _DATA	Public
+GetShape . . . . . . . . . . . .	L Near	 0000	  External
+Gravity  . . . . . . . . . . . .	Byte	 003A	  _DATA	
+Mode . . . . . . . . . . . . . .	Byte	 0000	  _DATA	Public
+MusicEnabled . . . . . . . . . .	Byte	 0003	  _DATA	Public
+NextKind . . . . . . . . . . . .	Byte	 0032	  _DATA	Public
+OldRot . . . . . . . . . . . . .	Byte	 0040	  _DATA	
+OldX . . . . . . . . . . . . . .	Byte	 003E	  _DATA	
+OldY . . . . . . . . . . . . . .	Byte	 003F	  _DATA	
+OverTicks  . . . . . . . . . . .	Byte	 003B	  _DATA	
+PieceColors  . . . . . . . . . .	Byte	 0033	  _DATA	Public
+PieceKind  . . . . . . . . . . .	Byte	 0030	  _DATA	Public
+PieceX . . . . . . . . . . . . .	Byte	 002E	  _DATA	Public
+PieceY . . . . . . . . . . . . .	Byte	 002F	  _DATA	Public
+Rotation . . . . . . . . . . . .	Byte	 0031	  _DATA	Public
+Score  . . . . . . . . . . . . .	Word	 002C	  _DATA	Public
+Seed . . . . . . . . . . . . . .	Word	 003C	  _DATA	
+Selection  . . . . . . . . . . .	Byte	 0002	  _DATA	Public
+
+	   0 Warnings
+	   0 Errors

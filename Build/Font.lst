@@ -1,0 +1,271 @@
+Microsoft (R) Macro Assembler Version 14.52.37029.0	    11/30/26 00:52:39
+Infrastructure\Font.asm					     Page 1 - 1
+
+
+				; #REGION DIRECTIVAS
+				.MODEL SMALL
+				PUBLIC DrawText
+				EXTRN DrawPixel:NEAR
+				; #REGION DATOS
+ 0000				.DATA
+				; Fuente 5x7: siete bytes por caracter ASCII 32..90.
+ 0000				FontData LABEL BYTE
+ 0000  00 00 00 00 00 00	    DB 0,0,0,0,0,0,0 ; 32
+       00
+ 0007  04 04 04 04 04 00	    DB 4,4,4,4,4,0,4 ; 33
+       04
+ 000E  00 00 00 00 00 00	    DB 0,0,0,0,0,0,0 ; 34
+       00
+ 0015  00 00 00 00 00 00	    DB 0,0,0,0,0,0,0 ; 35
+       00
+ 001C  00 00 00 00 00 00	    DB 0,0,0,0,0,0,0 ; 36
+       00
+ 0023  00 00 00 00 00 00	    DB 0,0,0,0,0,0,0 ; 37
+       00
+ 002A  00 00 00 00 00 00	    DB 0,0,0,0,0,0,0 ; 38
+       00
+ 0031  00 00 00 00 00 00	    DB 0,0,0,0,0,0,0 ; 39
+       00
+ 0038  00 00 00 00 00 00	    DB 0,0,0,0,0,0,0 ; 40
+       00
+ 003F  00 00 00 00 00 00	    DB 0,0,0,0,0,0,0 ; 41
+       00
+ 0046  00 00 00 00 00 00	    DB 0,0,0,0,0,0,0 ; 42
+       00
+ 004D  00 04 04 1F 04 04	    DB 0,4,4,31,4,4,0 ; 43
+       00
+ 0054  00 00 00 00 00 00	    DB 0,0,0,0,0,0,0 ; 44
+       00
+ 005B  00 00 00 1F 00 00	    DB 0,0,0,31,0,0,0 ; 45
+       00
+ 0062  00 00 00 00 00 0C	    DB 0,0,0,0,0,12,12 ; 46
+       0C
+ 0069  01 01 02 04 08 10	    DB 1,1,2,4,8,16,16 ; 47
+       10
+ 0070  0E 11 13 15 19 11	    DB 14,17,19,21,25,17,14 ; 48
+       0E
+ 0077  04 0C 04 04 04 04	    DB 4,12,4,4,4,4,14 ; 49
+       0E
+ 007E  0E 11 01 02 04 08	    DB 14,17,1,2,4,8,31 ; 50
+       1F
+ 0085  1E 01 01 06 01 01	    DB 30,1,1,6,1,1,30 ; 51
+       1E
+ 008C  02 06 0A 12 1F 02	    DB 2,6,10,18,31,2,2 ; 52
+       02
+ 0093  1F 10 1E 01 01 11	    DB 31,16,30,1,1,17,14 ; 53
+       0E
+ 009A  06 08 10 1E 11 11	    DB 6,8,16,30,17,17,14 ; 54
+       0E
+ 00A1  1F 01 02 04 08 08	    DB 31,1,2,4,8,8,8 ; 55
+       08
+ 00A8  0E 11 11 0E 11 11	    DB 14,17,17,14,17,17,14 ; 56
+       0E
+ 00AF  0E 11 11 0F 01 02	    DB 14,17,17,15,1,2,12 ; 57
+       0C
+ 00B6  00 04 04 00 04 04	    DB 0,4,4,0,4,4,0 ; 58
+       00
+ 00BD  00 00 00 00 00 00	    DB 0,0,0,0,0,0,0 ; 59
+       00
+ 00C4  01 02 04 08 04 02	    DB 1,2,4,8,4,2,1 ; 60
+       01
+ 00CB  00 00 1F 00 1F 00	    DB 0,0,31,0,31,0,0 ; 61
+       00
+ 00D2  10 08 04 02 04 08	    DB 16,8,4,2,4,8,16 ; 62
+       10
+ 00D9  0E 11 02 04 04 00	    DB 14,17,2,4,4,0,4 ; 63
+       04
+ 00E0  04 04 04 04 04 04	    DB 4,4,4,4,4,4,4 ; 64 (glifo de barra vertical)
+       04
+ 00E7  0E 11 11 1F 11 11	    DB 14,17,17,31,17,17,17 ; 65
+       11
+ 00EE  1E 11 11 1E 11 11	    DB 30,17,17,30,17,17,30 ; 66
+       1E
+ 00F5  0E 11 10 10 10 11	    DB 14,17,16,16,16,17,14 ; 67
+       0E
+ 00FC  1E 11 11 11 11 11	    DB 30,17,17,17,17,17,30 ; 68
+       1E
+ 0103  1F 10 10 1E 10 10	    DB 31,16,16,30,16,16,31 ; 69
+       1F
+ 010A  1F 10 10 1E 10 10	    DB 31,16,16,30,16,16,16 ; 70
+       10
+ 0111  0E 11 10 17 11 11	    DB 14,17,16,23,17,17,15 ; 71
+       0F
+ 0118  11 11 11 1F 11 11	    DB 17,17,17,31,17,17,17 ; 72
+       11
+ 011F  0E 04 04 04 04 04	    DB 14,4,4,4,4,4,14 ; 73
+       0E
+ 0126  07 02 02 02 12 12	    DB 7,2,2,2,18,18,12 ; 74
+       0C
+ 012D  11 12 14 18 14 12	    DB 17,18,20,24,20,18,17 ; 75
+       11
+ 0134  10 10 10 10 10 10	    DB 16,16,16,16,16,16,31 ; 76
+       1F
+ 013B  11 1B 15 15 11 11	    DB 17,27,21,21,17,17,17 ; 77
+       11
+ 0142  11 19 19 15 13 13	    DB 17,25,25,21,19,19,17 ; 78
+       11
+ 0149  0E 11 11 11 11 11	    DB 14,17,17,17,17,17,14 ; 79
+       0E
+ 0150  1E 11 11 1E 10 10	    DB 30,17,17,30,16,16,16 ; 80
+       10
+ 0157  0E 11 11 11 15 12	    DB 14,17,17,17,21,18,13 ; 81
+       0D
+ 015E  1E 11 11 1E 14 12	    DB 30,17,17,30,20,18,17 ; 82
+       11
+ 0165  0F 10 10 0E 01 01	    DB 15,16,16,14,1,1,30 ; 83
+       1E
+ 016C  1F 04 04 04 04 04	    DB 31,4,4,4,4,4,4 ; 84
+       04
+ 0173  11 11 11 11 11 11	    DB 17,17,17,17,17,17,14 ; 85
+       0E
+ 017A  11 11 11 11 11 0A	    DB 17,17,17,17,17,10,4 ; 86
+       04
+ 0181  11 11 11 15 15 1B	    DB 17,17,17,21,21,27,17 ; 87
+       11
+ 0188  11 11 0A 04 0A 11	    DB 17,17,10,4,10,17,17 ; 88
+       11
+ 018F  11 11 0A 04 04 04	    DB 17,17,10,4,4,4,4 ; 89
+       04
+ 0196  1F 01 02 04 08 10	    DB 31,1,2,4,8,16,31 ; 90
+       1F
+				; #REGION PROCEDIMIENTOS
+ 0000				.CODE
+				; Entrada: DS:SI cadena terminada en 0, CX=x, DX=y, AL=color.
+				; Texto de 5x7, avance horizontal de 6 pixeles. Conserva registros.
+ 0000				DrawText PROC
+ 0000  50			    PUSH AX
+ 0001  53			    PUSH BX
+ 0002  51			    PUSH CX
+ 0003  52			    PUSH DX
+ 0004  56			    PUSH SI
+ 0005  9C			    PUSHF
+ 0006  FC			    CLD
+ 0007  8A D8			    MOV BL,AL
+ 0009				TextLoop:
+ 0009  AC			    LODSB
+ 000A  0A C0			    OR AL,AL
+ 000C  74 08			    JZ TextDone
+ 000E  E8 000C			    CALL DrawChar
+ 0011  83 C1 06			    ADD CX,6
+ 0014  EB F3			    JMP TextLoop
+ 0016				TextDone:
+ 0016  9D			    POPF
+ 0017  5E			    POP SI
+ 0018  5A			    POP DX
+ 0019  59			    POP CX
+ 001A  5B			    POP BX
+ 001B  58			    POP AX
+ 001C  C3			    RET
+ 001D				DrawText ENDP
+				; AL=ASCII, BL=color, CX=x, DX=y. Preserva todos los registros.
+ 001D				DrawChar PROC
+ 001D  50			    PUSH AX
+ 001E  53			    PUSH BX
+ 001F  51			    PUSH CX
+ 0020  52			    PUSH DX
+ 0021  56			    PUSH SI
+ 0022  57			    PUSH DI
+ 0023  55			    PUSH BP
+ 0024  3C 7C			    CMP AL,124
+ 0026  75 02			    JNE CharCase
+ 0028  B0 40			    MOV AL,64
+ 002A				CharCase:
+ 002A  3C 61			    CMP AL,'a'
+ 002C  72 06			    JB CharUpper
+ 002E  3C 7A			    CMP AL,'z'
+ 0030  77 02			    JA CharUpper
+ 0032  2C 20			    SUB AL,32
+ 0034				CharUpper:
+ 0034  3C 20			    CMP AL,32
+ 0036  72 3B			    JB CharDone
+ 0038  3C 5A			    CMP AL,90
+ 003A  77 37			    JA CharDone
+ 003C  2C 20			    SUB AL,32
+ 003E  B4 07			    MOV AH,7
+ 0040  F6 E4			    MUL AH
+ 0042  8B F0			    MOV SI,AX
+ 0044  81 C6 0000 R		    ADD SI,OFFSET FontData
+ 0048  BD 0007			    MOV BP,7
+ 004B				CharRow:
+ 004B  51			    PUSH CX
+ 004C  8A 3C			    MOV BH,[SI]
+ 004E  BF 0005			    MOV DI,5
+ 0051				CharColumn:
+ 0051  F6 C7 10			    TEST BH,10h
+ 0054  74 11			    JZ CharSkip
+ 0056  81 F9 0140		    CMP CX,320
+ 005A  73 0B			    JAE CharSkip
+ 005C  81 FA 00C8		    CMP DX,200
+ 0060  73 05			    JAE CharSkip
+ 0062  8A C3			    MOV AL,BL
+ 0064  E8 0000 E		    CALL DrawPixel
+ 0067				CharSkip:
+ 0067  D0 E7			    SHL BH,1
+ 0069  41			    INC CX
+ 006A  4F			    DEC DI
+ 006B  75 E4			    JNZ CharColumn
+ 006D  59			    POP CX
+ 006E  42			    INC DX
+ 006F  46			    INC SI
+ 0070  4D			    DEC BP
+ 0071  75 D8			    JNZ CharRow
+ 0073				CharDone:
+ 0073  5D			    POP BP
+ 0074  5F			    POP DI
+ 0075  5E			    POP SI
+ 0076  5A			    POP DX
+ 0077  59			    POP CX
+ 0078  5B			    POP BX
+ 0079  58			    POP AX
+ 007A  C3			    RET
+ 007B				DrawChar ENDP
+				END
+Microsoft (R) Macro Assembler Version 14.52.37029.0	    11/30/26 00:52:39
+Infrastructure\Font.asm					     Symbols 2 - 1
+
+
+
+
+Segments and Groups:
+
+                N a m e                 Size     Length   Align   Combine Class
+
+DGROUP . . . . . . . . . . . . .	GROUP
+_DATA  . . . . . . . . . . . . .	16 Bit	 019D	  Word	  Public  'DATA'	
+_TEXT  . . . . . . . . . . . . .	16 Bit	 007B	  Word	  Public  'CODE'	
+
+
+Procedures, parameters, and locals:
+
+                N a m e                 Type     Value    Attr
+
+DrawChar . . . . . . . . . . . .	P Near	 001D	  _TEXT	Length= 005E Public
+  CharCase . . . . . . . . . . .	L Near	 002A	  _TEXT	
+  CharUpper  . . . . . . . . . .	L Near	 0034	  _TEXT	
+  CharRow  . . . . . . . . . . .	L Near	 004B	  _TEXT	
+  CharColumn . . . . . . . . . .	L Near	 0051	  _TEXT	
+  CharSkip . . . . . . . . . . .	L Near	 0067	  _TEXT	
+  CharDone . . . . . . . . . . .	L Near	 0073	  _TEXT	
+DrawText . . . . . . . . . . . .	P Near	 0000	  _TEXT	Length= 001D Public
+  TextLoop . . . . . . . . . . .	L Near	 0009	  _TEXT	
+  TextDone . . . . . . . . . . .	L Near	 0016	  _TEXT	
+
+
+Symbols:
+
+                N a m e                 Type     Value    Attr
+
+@CodeSize  . . . . . . . . . . .	Number	 0000h	 
+@DataSize  . . . . . . . . . . .	Number	 0000h	 
+@Interface . . . . . . . . . . .	Number	 0000h	 
+@Model . . . . . . . . . . . . .	Number	 0002h	 
+@code  . . . . . . . . . . . . .	Text   	 _TEXT
+@data  . . . . . . . . . . . . .	Text   	 DGROUP
+@fardata?  . . . . . . . . . . .	Text   	 FAR_BSS
+@fardata . . . . . . . . . . . .	Text   	 FAR_DATA
+@stack . . . . . . . . . . . . .	Text   	 DGROUP
+DrawPixel  . . . . . . . . . . .	L Near	 0000	  External
+FontData . . . . . . . . . . . .	Byte	 0000	  _DATA	
+
+	   0 Warnings
+	   0 Errors

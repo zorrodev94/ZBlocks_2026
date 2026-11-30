@@ -1,0 +1,118 @@
+Microsoft (R) Macro Assembler Version 14.52.37029.0	    11/30/26 00:52:39
+Main.asm						     Page 1 - 1
+
+
+				; #REGION DIRECTIVAS
+				.MODEL SMALL
+				.STACK 400h
+				EXTRN InitializeVideo:NEAR, RestoreVideo:NEAR
+				EXTRN GameKey:NEAR, GameTick:NEAR, DrawScreen:NEAR
+				EXTRN AudioTick:NEAR, AudioSync:NEAR, AudioStop:NEAR
+				EXTRN Mode:BYTE, Dirty:BYTE
+				; #REGION DATOS
+ 0000				.DATA
+ 0000 0000			LastTick DW 0
+				; #REGION PROGRAMA PRINCIPAL
+ 0000				.CODE
+ 0000				Main PROC
+ 0000  B8 ---- R		    MOV AX,@DATA
+ 0003  8E D8			    MOV DS,AX
+ 0005  E8 0000 E		    CALL InitializeVideo
+ 0008  32 E4			    XOR AH,AH
+ 000A  CD 1A			    INT 1Ah
+ 000C  89 16 0000 R		    MOV LastTick,DX
+ 0010				MainLoop:
+ 0010  B4 01			    MOV AH,01h
+ 0012  CD 16			    INT 16h
+ 0014  74 0A			    JZ NoKey
+ 0016  32 E4			    XOR AH,AH
+ 0018  CD 16			    INT 16h
+ 001A  E8 0000 E		    CALL GameKey
+ 001D  E8 0000 E		    CALL AudioSync
+ 0020				NoKey:
+ 0020  80 3E 0000 E 05		    CMP Mode,5
+ 0025  74 36			    JE ExitGame
+ 0027  32 E4			    XOR AH,AH
+ 0029  CD 1A			    INT 1Ah
+ 002B  3B 16 0000 R		    CMP DX,LastTick
+ 002F  74 1B			    JE RenderCheck
+ 0031  8B C2			    MOV AX,DX
+ 0033  2B 06 0000 R		    SUB AX,LastTick
+ 0037  83 F8 64			    CMP AX,100
+ 003A  76 06			    JBE AdvanceTick
+ 003C  89 16 0000 R		    MOV LastTick,DX
+ 0040  EB 04			    JMP ProcessTick
+ 0042				AdvanceTick:
+ 0042  FF 06 0000 R		    INC LastTick
+ 0046				ProcessTick:
+ 0046  E8 0000 E		    CALL AudioTick
+ 0049  E8 0000 E		    CALL GameTick
+ 004C				RenderCheck:
+ 004C  80 3E 0000 E 00		    CMP Dirty,0
+ 0051  74 BD			    JE MainLoop
+ 0053  C6 06 0000 E 00		    MOV Dirty,0
+ 0058  E8 0000 E		    CALL DrawScreen
+ 005B  EB B3			    JMP MainLoop
+ 005D				ExitGame:
+ 005D  E8 0000 E		    CALL AudioStop
+ 0060  E8 0000 E		    CALL RestoreVideo
+ 0063  B8 4C00			    MOV AX,4C00h
+ 0066  CD 21			    INT 21h
+ 0068				Main ENDP
+				END Main
+Microsoft (R) Macro Assembler Version 14.52.37029.0	    11/30/26 00:52:39
+Main.asm						     Symbols 2 - 1
+
+
+
+
+Segments and Groups:
+
+                N a m e                 Size     Length   Align   Combine Class
+
+DGROUP . . . . . . . . . . . . .	GROUP
+_DATA  . . . . . . . . . . . . .	16 Bit	 0002	  Word	  Public  'DATA'	
+STACK  . . . . . . . . . . . . .	16 Bit	 0400	  Para	  Stack	  'STACK'	 
+_TEXT  . . . . . . . . . . . . .	16 Bit	 0068	  Word	  Public  'CODE'	
+
+
+Procedures, parameters, and locals:
+
+                N a m e                 Type     Value    Attr
+
+Main . . . . . . . . . . . . . .	P Near	 0000	  _TEXT	Length= 0068 Public
+  MainLoop . . . . . . . . . . .	L Near	 0010	  _TEXT	
+  NoKey  . . . . . . . . . . . .	L Near	 0020	  _TEXT	
+  AdvanceTick  . . . . . . . . .	L Near	 0042	  _TEXT	
+  ProcessTick  . . . . . . . . .	L Near	 0046	  _TEXT	
+  RenderCheck  . . . . . . . . .	L Near	 004C	  _TEXT	
+  ExitGame . . . . . . . . . . .	L Near	 005D	  _TEXT	
+
+
+Symbols:
+
+                N a m e                 Type     Value    Attr
+
+@CodeSize  . . . . . . . . . . .	Number	 0000h	 
+@DataSize  . . . . . . . . . . .	Number	 0000h	 
+@Interface . . . . . . . . . . .	Number	 0000h	 
+@Model . . . . . . . . . . . . .	Number	 0002h	 
+@code  . . . . . . . . . . . . .	Text   	 _TEXT
+@data  . . . . . . . . . . . . .	Text   	 DGROUP
+@fardata?  . . . . . . . . . . .	Text   	 FAR_BSS
+@fardata . . . . . . . . . . . .	Text   	 FAR_DATA
+@stack . . . . . . . . . . . . .	Text   	 DGROUP
+AudioStop  . . . . . . . . . . .	L Near	 0000	  External
+AudioSync  . . . . . . . . . . .	L Near	 0000	  External
+AudioTick  . . . . . . . . . . .	L Near	 0000	  External
+Dirty  . . . . . . . . . . . . .	Byte	 0000	  External
+DrawScreen . . . . . . . . . . .	L Near	 0000	  External
+GameKey  . . . . . . . . . . . .	L Near	 0000	  External
+GameTick . . . . . . . . . . . .	L Near	 0000	  External
+InitializeVideo  . . . . . . . .	L Near	 0000	  External
+LastTick . . . . . . . . . . . .	Word	 0000	  _DATA	
+Mode . . . . . . . . . . . . . .	Byte	 0000	  External
+RestoreVideo . . . . . . . . . .	L Near	 0000	  External
+
+	   0 Warnings
+	   0 Errors

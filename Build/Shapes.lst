@@ -1,0 +1,136 @@
+Microsoft (R) Macro Assembler Version 14.52.37029.0	    11/30/26 00:52:39
+Core\Shapes.asm						     Page 1 - 1
+
+
+				; #REGION DIRECTIVAS
+				.MODEL SMALL
+				PUBLIC GetShape, GetShapeByIndex
+				EXTRN PieceKind:BYTE, Rotation:BYTE
+				; #REGION DATOS
+ 0000				.DATA
+				; Shapes: 4 pares x,y por orientacion, normalizados al origen.
+ 0000				Shapes LABEL BYTE
+ 0000  01 00 00 01 01 01	    DB 1,0,0,1,1,1,2,1
+       02 01
+ 0008  01 01 00 00 00 01	    DB 1,1,0,0,0,1,0,2
+       00 02
+ 0010  01 01 02 00 01 00	    DB 1,1,2,0,1,0,0,0
+       00 00
+ 0018  00 01 01 02 01 01	    DB 0,1,1,2,1,1,1,0
+       01 00
+ 0020  00 00 01 00 00 01	    DB 0,0,1,0,0,1,1,1
+       01 01
+ 0028  01 00 01 01 00 00	    DB 1,0,1,1,0,0,0,1
+       00 01
+ 0030  01 01 00 01 01 00	    DB 1,1,0,1,1,0,0,0
+       00 00
+ 0038  00 01 00 00 01 01	    DB 0,1,0,0,1,1,1,0
+       01 00
+ 0040  00 00 00 01 00 02	    DB 0,0,0,1,0,2,1,2
+       01 02
+ 0048  02 00 01 00 00 00	    DB 2,0,1,0,0,0,0,1
+       00 01
+ 0050  01 02 01 01 01 00	    DB 1,2,1,1,1,0,0,0
+       00 00
+ 0058  00 01 01 01 02 01	    DB 0,1,1,1,2,1,2,0
+       02 00
+ 0060  01 00 02 00 00 01	    DB 1,0,2,0,0,1,1,1
+       01 01
+ 0068  01 01 01 02 00 00	    DB 1,1,1,2,0,0,0,1
+       00 01
+ 0070  01 01 00 01 02 00	    DB 1,1,0,1,2,0,1,0
+       01 00
+ 0078  00 01 00 00 01 02	    DB 0,1,0,0,1,2,1,1
+       01 01
+ 0080  00 00 01 00 02 00	    DB 0,0,1,0,2,0,3,0
+       03 00
+ 0088  00 00 00 01 00 02	    DB 0,0,0,1,0,2,0,3
+       00 03
+ 0090  03 00 02 00 01 00	    DB 3,0,2,0,1,0,0,0
+       00 00
+ 0098  00 03 00 02 00 01	    DB 0,3,0,2,0,1,0,0
+       00 00
+ 00A0  00 00 01 00 01 01	    DB 0,0,1,0,1,1,2,1
+       02 01
+ 00A8  01 00 01 01 00 01	    DB 1,0,1,1,0,1,0,2
+       00 02
+ 00B0  02 01 01 01 01 00	    DB 2,1,1,1,1,0,0,0
+       00 00
+ 00B8  00 02 00 01 01 01	    DB 0,2,0,1,1,1,1,0
+       01 00
+ 00C0  01 00 01 01 01 02	    DB 1,0,1,1,1,2,0,2
+       00 02
+ 00C8  02 01 01 01 00 01	    DB 2,1,1,1,0,1,0,0
+       00 00
+ 00D0  00 02 00 01 00 00	    DB 0,2,0,1,0,0,1,0
+       01 00
+ 00D8  00 00 01 00 02 00	    DB 0,0,1,0,2,0,2,1
+       02 01
+				; #REGION PROCEDIMIENTOS
+ 0000				.CODE
+				; DS:SI apunta a los cuatro pares de la pieza actual.
+ 0000				GetShape PROC
+ 0000  A0 0000 E		    MOV AL,PieceKind
+ 0003  8A 26 0000 E		    MOV AH,Rotation
+ 0007  E8 0001			    CALL GetShapeByIndex
+ 000A  C3			    RET
+ 000B				GetShape ENDP
+				
+				; AL=tipo, AH=rotacion. Devuelve DS:SI.
+ 000B				GetShapeByIndex PROC
+ 000B  33 DB			    XOR BX,BX
+ 000D  8A DC			    MOV BL,AH
+ 000F  32 E4			    XOR AH,AH
+ 0011  B1 05			    MOV CL,5
+ 0013  D3 E0			    SHL AX,CL
+ 0015  B1 03			    MOV CL,3
+ 0017  D3 E3			    SHL BX,CL
+ 0019  03 C3			    ADD AX,BX
+ 001B  BE 0000 R		    MOV SI,OFFSET Shapes
+ 001E  03 F0			    ADD SI,AX
+ 0020  C3			    RET
+ 0021				GetShapeByIndex ENDP
+				
+				END
+Microsoft (R) Macro Assembler Version 14.52.37029.0	    11/30/26 00:52:39
+Core\Shapes.asm						     Symbols 2 - 1
+
+
+
+
+Segments and Groups:
+
+                N a m e                 Size     Length   Align   Combine Class
+
+DGROUP . . . . . . . . . . . . .	GROUP
+_DATA  . . . . . . . . . . . . .	16 Bit	 00E0	  Word	  Public  'DATA'	
+_TEXT  . . . . . . . . . . . . .	16 Bit	 0021	  Word	  Public  'CODE'	
+
+
+Procedures, parameters, and locals:
+
+                N a m e                 Type     Value    Attr
+
+GetShapeByIndex  . . . . . . . .	P Near	 000B	  _TEXT	Length= 0016 Public
+GetShape . . . . . . . . . . . .	P Near	 0000	  _TEXT	Length= 000B Public
+
+
+Symbols:
+
+                N a m e                 Type     Value    Attr
+
+@CodeSize  . . . . . . . . . . .	Number	 0000h	 
+@DataSize  . . . . . . . . . . .	Number	 0000h	 
+@Interface . . . . . . . . . . .	Number	 0000h	 
+@Model . . . . . . . . . . . . .	Number	 0002h	 
+@code  . . . . . . . . . . . . .	Text   	 _TEXT
+@data  . . . . . . . . . . . . .	Text   	 DGROUP
+@fardata?  . . . . . . . . . . .	Text   	 FAR_BSS
+@fardata . . . . . . . . . . . .	Text   	 FAR_DATA
+@stack . . . . . . . . . . . . .	Text   	 DGROUP
+PieceKind  . . . . . . . . . . .	Byte	 0000	  External
+Rotation . . . . . . . . . . . .	Byte	 0000	  External
+Shapes . . . . . . . . . . . . .	Byte	 0000	  _DATA	
+
+	   0 Warnings
+	   0 Errors

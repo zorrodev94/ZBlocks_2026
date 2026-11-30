@@ -1,0 +1,130 @@
+Microsoft (R) Macro Assembler Version 14.52.37029.0	    11/30/26 00:52:39
+Infrastructure\Audio.asm				     Page 1 - 1
+
+
+				; #REGION DIRECTIVAS
+				.MODEL SMALL
+				PUBLIC AudioTick, AudioSync, AudioStop
+				EXTRN MusicEnabled:BYTE
+				; #REGION DATOS
+ 0000				.DATA
+				; LA4, SI4, DO5. Divisores PIT (1193182 Hz).
+				; #REGION DATOS MUSICALES
+				
+				; DO4, RE4, SOL4, SI4, DO5, RE5, MI5, FA5, SOL5, LA5, SI5, DO6
+ 0000 11D1 0FDF 0BE4 0970	Divisors DW 4561,4063,3044,2416,2280,2032,1810,1708,1522,1356,1208,1140
+       08E8 07F0 0712
+       06AC 05F2 054C
+       04B8 0474
+ 0018 09 06 07 08 07 06		Melody DB 9,6,7,8,7,6,5,5,7,8,10,9,8,6,6,6
+       05 05 07 08 0A 09
+       08 06 06 06
+ 0028  09 07 0A 09 06 07	       DB 9,7,10,9,6,7,8,7,6,5,5,7,9,10,11,0
+       08 07 06 05 05 07
+       09 0A 0B 00
+ 0038  01 02 02 03 04 06	       DB 1,2,2,3,4,6,8,9,10
+       08 09 0A
+ 0041				MelodyEnd LABEL BYTE
+ 0041				MelodyEnd LABEL BYTE
+ 0041 0000			NoteIndex DW 0
+ 0043 00			Remaining DB 0
+				; #REGION PROCEDIMIENTOS
+ 0000				.CODE
+ 0000				AudioStop PROC
+ 0000  E4 61			    IN AL,61h
+ 0002  24 FC			    AND AL,0FCh
+ 0004  E6 61			    OUT 61h,AL
+ 0006  C3			    RET
+ 0007				AudioStop ENDP
+ 0007				AudioSync PROC
+ 0007  80 3E 0000 E 00		    CMP MusicEnabled,0
+ 000C  75 08			    JNE SyncDone
+ 000E  E8 FFEF			    CALL AudioStop
+ 0011  C6 06 0043 R 00		    MOV Remaining,0
+ 0016				SyncDone:
+ 0016  C3			    RET
+ 0017				AudioSync ENDP
+ 0017				AudioTick PROC
+ 0017  80 3E 0000 E 00		    CMP MusicEnabled,0
+ 001C  74 51			    JE AudioDone
+ 001E  80 3E 0043 R 00		    CMP Remaining,0
+ 0023  74 11			    JE NewNote
+ 0025  FE 0E 0043 R		    DEC Remaining
+ 0029  74 0B			    JZ NewNote
+ 002B  80 3E 0043 R 01		    CMP Remaining,1
+ 0030  75 3D			    JNE AudioDone
+ 0032  E8 FFCB			    CALL AudioStop
+ 0035  C3			    RET
+ 0036				NewNote:
+ 0036  8B 1E 0041 R		    MOV BX,NoteIndex
+ 003A  33 C0			    XOR AX,AX
+ 003C  8A 87 0018 R		    MOV AL,Melody[BX]
+ 0040  D1 E0			    SHL AX,1
+ 0042  8B F0			    MOV SI,AX
+ 0044  B0 B6			    MOV AL,0B6h
+ 0046  E6 43			    OUT 43h,AL
+ 0048  8B 84 0000 R		    MOV AX,Divisors[SI]
+ 004C  E6 42			    OUT 42h,AL
+ 004E  8A C4			    MOV AL,AH
+ 0050  E6 42			    OUT 42h,AL
+ 0052  E4 61			    IN AL,61h
+ 0054  0C 03			    OR AL,3
+ 0056  E6 61			    OUT 61h,AL
+ 0058  C6 06 0043 R 07		    MOV Remaining,7
+ 005D  FF 06 0041 R		    INC NoteIndex
+ 0061  81 3E 0041 R 0029	    CMP NoteIndex,MelodyEnd-Melody
+ 0067  72 06			    JB AudioDone
+ 0069  C7 06 0041 R 0000	    MOV NoteIndex,0
+ 006F				AudioDone:
+ 006F  C3			    RET
+ 0070				AudioTick ENDP
+				END
+Microsoft (R) Macro Assembler Version 14.52.37029.0	    11/30/26 00:52:39
+Infrastructure\Audio.asm				     Symbols 2 - 1
+
+
+
+
+Segments and Groups:
+
+                N a m e                 Size     Length   Align   Combine Class
+
+DGROUP . . . . . . . . . . . . .	GROUP
+_DATA  . . . . . . . . . . . . .	16 Bit	 0044	  Word	  Public  'DATA'	
+_TEXT  . . . . . . . . . . . . .	16 Bit	 0070	  Word	  Public  'CODE'	
+
+
+Procedures, parameters, and locals:
+
+                N a m e                 Type     Value    Attr
+
+AudioStop  . . . . . . . . . . .	P Near	 0000	  _TEXT	Length= 0007 Public
+AudioSync  . . . . . . . . . . .	P Near	 0007	  _TEXT	Length= 0010 Public
+  SyncDone . . . . . . . . . . .	L Near	 0016	  _TEXT	
+AudioTick  . . . . . . . . . . .	P Near	 0017	  _TEXT	Length= 0059 Public
+  NewNote  . . . . . . . . . . .	L Near	 0036	  _TEXT	
+  AudioDone  . . . . . . . . . .	L Near	 006F	  _TEXT	
+
+
+Symbols:
+
+                N a m e                 Type     Value    Attr
+
+@CodeSize  . . . . . . . . . . .	Number	 0000h	 
+@DataSize  . . . . . . . . . . .	Number	 0000h	 
+@Interface . . . . . . . . . . .	Number	 0000h	 
+@Model . . . . . . . . . . . . .	Number	 0002h	 
+@code  . . . . . . . . . . . . .	Text   	 _TEXT
+@data  . . . . . . . . . . . . .	Text   	 DGROUP
+@fardata?  . . . . . . . . . . .	Text   	 FAR_BSS
+@fardata . . . . . . . . . . . .	Text   	 FAR_DATA
+@stack . . . . . . . . . . . . .	Text   	 DGROUP
+Divisors . . . . . . . . . . . .	Word	 0000	  _DATA	
+MelodyEnd  . . . . . . . . . . .	Byte	 0041	  _DATA	
+Melody . . . . . . . . . . . . .	Byte	 0018	  _DATA	
+MusicEnabled . . . . . . . . . .	Byte	 0000	  External
+NoteIndex  . . . . . . . . . . .	Word	 0041	  _DATA	
+Remaining  . . . . . . . . . . .	Byte	 0043	  _DATA	
+
+	   0 Warnings
+	   0 Errors
